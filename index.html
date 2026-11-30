@@ -2249,10 +2249,43 @@ function deleteEv(){
 
 </script>
 <div id="row-tooltip" class="row-tooltip"><div class="row-tooltip-title" id="row-tooltip-title"></div><div class="row-tooltip-desc" id="row-tooltip-desc"></div><div class="row-tooltip-arrow"></div></div>
-<div id="auth-ov" style="position:fixed;inset:0;z-index:20000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px"><div id="auth-box" style="width:100%;max-width:380px;background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:26px;box-shadow:var(--shadow)"></div></div>
+<style>
+#auth-ov{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:radial-gradient(640px 420px at 12% 8%,rgba(255,79,59,.22),transparent 62%),radial-gradient(680px 520px at 92% 92%,rgba(108,78,232,.28),transparent 62%),radial-gradient(420px 320px at 85% 10%,rgba(0,188,212,.14),transparent 65%),var(--bg)}
+#auth-box{width:100%;max-width:410px;margin:auto;background:var(--card);border:1px solid var(--border2);border-radius:26px;padding:30px 26px 24px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.au-logo{width:60px;height:60px;border-radius:18px;margin:0 auto 14px;background:linear-gradient(135deg,var(--coral),var(--violet));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(108,78,232,.45)}
+.au-title{text-align:center;font-weight:900;font-size:28px;letter-spacing:-.6px;color:var(--text)}
+.au-title span{background:linear-gradient(90deg,var(--coral),var(--violet));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.au-tag{text-align:center;font-size:13px;color:var(--muted);margin:4px 0 20px;line-height:1.5}
+.au-tabs{display:flex;background:var(--bg2);border:1px solid var(--border);border-radius:40px;padding:3px;margin-bottom:16px}
+.au-tab{flex:1;border:none;cursor:pointer;padding:9px 8px;border-radius:30px;background:transparent;color:var(--muted);font:600 13px var(--font);transition:all .2s}
+.au-tab.on{background:linear-gradient(135deg,var(--coral),var(--violet));color:#fff;box-shadow:0 2px 10px rgba(255,79,59,.35)}
+.au-lbl{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin:10px 0 5px}
+.au-in{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);font:600 14px var(--font);outline:none;transition:border-color .15s,box-shadow .15s}
+.au-in:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(108,78,232,.2)}
+.au-in::placeholder{color:var(--muted);font-weight:500}
+.au-pw{position:relative}.au-pw .au-in{padding-right:44px}
+.au-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;font-size:16px;padding:6px 8px;opacity:.6}
+.au-eye:hover{opacity:1}
+.au-go{width:100%;justify-content:center;margin-top:16px;padding:12px 16px;font-size:14px}
+.au-go:disabled{opacity:.6;cursor:wait}
+.au-link{display:block;text-align:center;margin-top:14px;font-size:12px;font-weight:600;color:var(--violet);text-decoration:none}
+.au-link:hover{text-decoration:underline}
+.au-msg{margin-top:12px;min-height:16px;font-size:12px;line-height:1.5;color:var(--coral);text-align:center}
+.au-msg.ok{color:var(--lime)}
+.au-who{text-align:center;font-size:12px;color:var(--muted);margin-bottom:14px}
+.au-who b{color:var(--text2)}
+.au-opt{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px}
+.au-opt-t{font-weight:800;font-size:14px;color:var(--text)}
+.au-opt-s{font-size:12px;color:var(--muted);margin:3px 0 10px;line-height:1.5}
+.au-opt .au-go{margin-top:10px}
+.au-or{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.au-or::before,.au-or::after{content:'';flex:1;height:1px;background:var(--border2)}
+.au-code{text-transform:uppercase;letter-spacing:3px;text-align:center}
+</style>
+<div id="auth-ov"><div id="auth-box"></div></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,collection,onSnapshot,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAVJsL_hlbnXQAuPQV7xt5aZd4_Vvs8s-E",authDomain:"familyhub-74737.firebaseapp.com",projectId:"familyhub-74737",storageBucket:"familyhub-74737.firebasestorage.app",messagingSenderId:"834704322259",appId:"1:834704322259:web:2ae315ad8fd9ddd0e2ee26"});
 const auth=getAuth(app);let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
@@ -2262,7 +2295,7 @@ let fid=null,famName='',applying=false,unsubs=[];const last={};
 const _set=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===localStorage&&COLS[k])push(k,v)};
 const $=id=>document.getElementById(id);
-const ERR={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/email-already-in-use':'Cet e-mail a déjà un compte : utilise « Se connecter ».','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/invalid-email':'Adresse e-mail invalide.','auth/network-request-failed':'Pas de connexion internet.','auth/operation-not-supported-in-this-environment':'Ouvre l’appli via son adresse web (https), pas depuis un fichier local.','permission-denied':'Accès refusé (règles Firestore).','not-found':'Code famille inconnu.'};
+const ERR={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/email-already-in-use':'Cet e-mail a déjà un compte : utilise « Se connecter ».','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Saisis ton mot de passe.','auth/too-many-requests':'Trop de tentatives. Réessaie dans quelques minutes.','auth/user-disabled':'Ce compte est désactivé.','auth/network-request-failed':'Pas de connexion internet.','auth/operation-not-supported-in-this-environment':'Ouvre l’appli via son adresse web (https), pas depuis un fichier local.','permission-denied':'Accès refusé (règles Firestore).','not-found':'Code famille inconnu.'};
 const msg=e=>ERR[(e.code||'').replace('firestore/','').replace('functions/','')]||ERR[e.code]||('Erreur : '+(e.code||e.message));
 function toMap(v){let o;try{o=JSON.parse(v)}catch(e){return null}const m={};if(Array.isArray(o))o.forEach(x=>{if(x&&x.id!=null)m[String(x.id)]=JSON.stringify(x)});else for(const d in o)m[d]=JSON.stringify(o[d]);return m}
 function push(k,v){if(!fid||applying)return;const n=toMap(v);if(!n)return;const o=last[k]||{};let b=writeBatch(db),c=0;const flush=()=>{b.commit().catch(e=>console.error(e));b=writeBatch(db);c=0};
@@ -2278,13 +2311,29 @@ function chip(){let c=$('fam-chip');if(!c){document.querySelector('.theme-wrap')
 c.innerHTML='<div class="section-label" style="margin-bottom:4px">Synchronisation</div>🟢 <b>'+famName+'</b><br>Code : <b id="fam-code" style="letter-spacing:1px">'+fid+'</b> <a href="#" id="fam-copy" style="color:var(--violet)">Copier</a><br><a href="#" id="fam-out" style="color:var(--muted)">Se déconnecter</a>';
 $('fam-copy').onclick=e=>{e.preventDefault();navigator.clipboard&&navigator.clipboard.writeText(fid);showToast&&showToast('Code copié')};
 $('fam-out').onclick=e=>{e.preventDefault();signOut(auth)}}
-const inp='width:100%;padding:11px 12px;margin:6px 0;border-radius:10px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);font:600 14px var(--font)';
-const btn=(id,t,p)=>'<button id="'+id+'" class="btn'+(p?' btn-primary':'')+'" style="width:100%;justify-content:center;margin-top:8px">'+t+'</button>';
-const head=t=>'<div style="font-weight:900;font-size:20px;margin-bottom:4px">FamilyHub</div><div style="color:var(--muted);font-size:13px;margin-bottom:14px">'+t+'</div>';
-const err=t=>{$('auth-err').textContent=t};const errBox='<div id="auth-err" style="color:var(--coral);font-size:12px;margin-top:10px;min-height:16px"></div>';
-function loginUI(){$('auth-ov').style.display='flex';$('auth-box').innerHTML=head('Connecte-toi pour retrouver ta famille')+'<input id="a-mail" type="email" placeholder="E-mail" style="'+inp+'"><input id="a-pw" type="password" placeholder="Mot de passe" style="'+inp+'">'+btn('a-in','Se connecter',1)+btn('a-up','Créer un compte')+errBox;
-const go=f=>async()=>{err('');try{await f(auth,$('a-mail').value.trim(),$('a-pw').value)}catch(e){err(msg(e))}};$('a-in').onclick=go(signInWithEmailAndPassword);$('a-up').onclick=go(createUserWithEmailAndPassword)}
-function familyUI(u){$('auth-box').innerHTML=head('Bienvenue ! Crée ta famille ou rejoins-en une.')+'<input id="f-name" placeholder="Nom de la famille (ex. Sabourin-Poppi)" style="'+inp+'">'+btn('f-new','Créer ma famille',1)+'<div style="text-align:center;color:var(--muted);font-size:12px;margin:12px 0 2px">— ou —</div><input id="f-code" placeholder="Code famille reçu" style="'+inp+';text-transform:uppercase">'+btn('f-join','Rejoindre')+'<a href="#" id="f-out" style="display:block;text-align:center;margin-top:12px;font-size:12px;color:var(--muted)">Changer de compte</a>'+errBox;
+const logoSvg='<svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z" fill="#fff" fill-opacity=".95"/></svg>';
+const head=t=>`<div class="au-logo">${logoSvg}</div><div class="au-title">Family<span>Hub</span></div><div class="au-tag">${t}</div>`;
+const msgBox='<div id="auth-err" class="au-msg"></div>';
+const err=(t,ok)=>{const e=$('auth-err');if(!e)return;e.textContent=t;e.className='au-msg'+(ok?' ok':'')};
+function loginUI(mode){const up=mode==='up';$('auth-ov').style.display='flex';
+$('auth-box').innerHTML=head(up?'Crée ton compte en quelques secondes':'Toute la famille, enfin synchronisée')+
+`<div class="au-tabs"><button class="au-tab${up?'':' on'}" id="t-in">Se connecter</button><button class="au-tab${up?' on':''}" id="t-up">Créer un compte</button></div>
+<label class="au-lbl" for="a-mail">Adresse e-mail</label><input id="a-mail" class="au-in" type="email" autocomplete="email" placeholder="prenom@exemple.fr">
+<label class="au-lbl" for="a-pw">Mot de passe</label><div class="au-pw"><input id="a-pw" class="au-in" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'6 caractères minimum':'Ton mot de passe'}"><button type="button" id="a-eye" class="au-eye" title="Afficher / masquer le mot de passe">👁</button></div>
+<button id="a-go" class="btn btn-primary au-go">${up?'Créer mon compte':'Se connecter'}</button>${up?'':'<a href="#" id="a-forgot" class="au-link">Mot de passe oublié ?</a>'}`+msgBox;
+$('t-in').onclick=()=>loginUI('in');$('t-up').onclick=()=>loginUI('up');
+$('a-eye').onclick=()=>{const p=$('a-pw');p.type=p.type==='password'?'text':'password'};
+const go=async()=>{err('');const m=$('a-mail').value.trim(),p=$('a-pw').value;if(!m||!p)return err('Renseigne ton e-mail et ton mot de passe.');const b=$('a-go');b.disabled=true;try{await(up?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,m,p)}catch(e){err(msg(e));b.disabled=false}};
+$('a-go').onclick=go;['a-mail','a-pw'].forEach(i=>$(i).onkeydown=e=>{if(e.key==='Enter')go()});
+const fg=$('a-forgot');if(fg)fg.onclick=async e=>{e.preventDefault();const m=$('a-mail').value.trim();if(!m)return err('Saisis d’abord ton e-mail ci-dessus, puis clique à nouveau.');try{await sendPasswordResetEmail(auth,m);err('Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d’être envoyé (pense à vérifier les courriers indésirables).',1)}catch(e){err(msg(e))}}}
+function familyUI(u){$('auth-ov').style.display='flex';
+$('auth-box').innerHTML=head('Bienvenue ! Dernière étape : ta famille')+
+`<div class="au-who">Connecté : <b id="f-mail"></b></div>
+<div class="au-opt"><div class="au-opt-t">🏡 Créer une nouvelle famille</div><div class="au-opt-s">Tu seras le premier membre et tu recevras un code à partager avec tes proches.</div><input id="f-name" class="au-in" placeholder="Nom de la famille"><button id="f-new" class="btn btn-primary au-go">Créer ma famille</button></div>
+<div class="au-or">ou</div>
+<div class="au-opt"><div class="au-opt-t">🔑 Rejoindre une famille</div><div class="au-opt-s">Saisis le code que t’a communiqué un proche.</div><input id="f-code" class="au-in au-code" placeholder="CODE FAMILLE" maxlength="12" autocapitalize="characters" autocomplete="off"><button id="f-join" class="btn au-go">Rejoindre</button></div>
+<a href="#" id="f-out" class="au-link">Changer de compte</a>`+msgBox;
+$('f-mail').textContent=u.email||'';
 $('f-out').onclick=e=>{e.preventDefault();signOut(auth)};
 $('f-new').onclick=async()=>{err('');const n=$('f-name').value.trim();if(!n)return err('Donne un nom à ta famille.');const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>A[x%A.length]).join('');
 try{await setDoc(doc(db,'families',code),{name:n,members:{[u.uid]:true},createdAt:serverTimestamp()});await setDoc(doc(db,'users',u.uid),{familyId:code,email:u.email});fid=code;famName=n;Object.keys(COLS).forEach(k=>last[k]={});seed();start()}catch(e){err(msg(e))}};
