@@ -37,29 +37,7 @@ document.addEventListener('DOMContentLoaded',function(){setTheme(t);});
 </button>
 </div>
 </div>
-<div class="members-section">
-<div class="section-label">Famille Sabourin-Poppi</div>
-<div class="member-row">
-<div class="av" style="background:linear-gradient(135deg,#FF4F3B,#E8357A)">P</div>
-<div><div class="mname">Julien</div><div class="mrole">Papa</div></div>
-<div class="odot on"></div>
-</div>
-<div class="member-row">
-<div class="av" style="background:linear-gradient(135deg,#FFA500,#FF4F3B)">M</div>
-<div><div class="mname">Carole</div><div class="mrole">Maman</div></div>
-<div class="odot on"></div>
-</div>
-<div class="member-row">
-<div class="av" style="background:linear-gradient(135deg,#6C4EE8,#00BCD4)">L</div>
-<div><div class="mname">Louna</div><div class="mrole">17 ans</div></div>
-<div class="odot off"></div>
-</div>
-<div class="member-row">
-<div class="av" style="background:linear-gradient(135deg,#00BCD4,#7BC820)">S</div>
-<div><div class="mname">Léa</div><div class="mrole">12 ans</div></div>
-<div class="odot on"></div>
-</div>
-</div>
+<div class="members-section" id="mb-side"></div>
 <nav class="nav">
 <div class="nav-item active" onclick="scrollToSection('dashboard')">
 <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#FF4F3B" opacity=".9"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#6C4EE8" opacity=".9"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#6C4EE8" opacity=".7"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#FF4F3B" opacity=".7"/></svg></span>
@@ -103,7 +81,7 @@ Paramètres
 <main class="main">
 <div class="topbar">
 <div>
-<div class="page-title">Bonjour, famille Sabourin-Poppi 👋</div>
+<div class="page-title" id="page-title">Bonjour 👋</div>
 <div class="page-sub" id="today-date">Chargement...</div>
 </div>
 <div class="top-btns">
@@ -211,10 +189,7 @@ Partage de la charge mentale 🧠
 </div>
 <div class="filter-pills" style="margin-bottom:0;">
 <span style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;align-self:center;padding:0 4px 0 2px;">Membres :</span>
-<span class="pill member-pill" onclick="toggleMemberFilter('P',this)"><span class="pill-av" style="background:linear-gradient(135deg,#FF4F3B,#E8357A)">P</span> Julien</span>
-<span class="pill member-pill" onclick="toggleMemberFilter('M',this)"><span class="pill-av" style="background:linear-gradient(135deg,#FFA500,#FF4F3B)">M</span> Carole</span>
-<span class="pill member-pill" onclick="toggleMemberFilter('L',this)"><span class="pill-av" style="background:linear-gradient(135deg,#6C4EE8,#00BCD4)">L</span> Louna</span>
-<span class="pill member-pill" onclick="toggleMemberFilter('S',this)"><span class="pill-av" style="background:linear-gradient(135deg,#00BCD4,#7BC820)">S</span> Léa</span>
+<span id="mb-pills" style="display:contents"></span>
 </div>
 <div class="filter-pills" id="status-filter-row" style="margin-bottom:0;display:none;">
 <span style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;align-self:center;padding:0 4px 0 2px;">Statut :</span>
@@ -789,10 +764,7 @@ Supprimer la sélection
 <div class="form-group">
 <label class="form-label">Assigné à</label>
 <div class="member-sel" id="member-sel">
-<div class="ms-btn" data-m="P" style="background:linear-gradient(135deg,#FF4F3B,#E8357A)" onclick="toggleMember(this)">P</div>
-<div class="ms-btn" data-m="M" style="background:linear-gradient(135deg,#FFA500,#FF4F3B)" onclick="toggleMember(this)">M</div>
-<div class="ms-btn" data-m="L" style="background:linear-gradient(135deg,#6C4EE8,#00BCD4)" onclick="toggleMember(this)">L</div>
-<div class="ms-btn" data-m="S" style="background:linear-gradient(135deg,#00BCD4,#7BC820)" onclick="toggleMember(this)">S</div>
+<span id="mb-msel" style="display:contents"></span>
 <div class="ms-btn ms-all" data-m="ALL" style="background:linear-gradient(135deg,#6C4EE8,#E8357A);border-radius:20px;width:auto;padding:0 10px;font-size:10px;" onclick="selectAll()">Tous</div>
 <div class="ms-btn ms-none" data-m="NONE" style="background:var(--card3);border:1px solid var(--border2);color:var(--muted);font-size:10px;border-radius:20px;width:auto;padding:0 10px;" onclick="selectNobody()">Personne</div>
 </div>
@@ -810,10 +782,7 @@ Confirmer la réalisation
 <label class="form-label">Réalisé par</label>
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
 <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;" id="completion-members">
-<div class="ms-btn" data-cm="P" style="background:linear-gradient(135deg,#FF4F3B,#E8357A)" onclick="toggleCompletionMember(this)">P</div>
-<div class="ms-btn" data-cm="M" style="background:linear-gradient(135deg,#FFA500,#FF4F3B)" onclick="toggleCompletionMember(this)">M</div>
-<div class="ms-btn" data-cm="L" style="background:linear-gradient(135deg,#6C4EE8,#00BCD4)" onclick="toggleCompletionMember(this)">L</div>
-<div class="ms-btn" data-cm="S" style="background:linear-gradient(135deg,#00BCD4,#7BC820)" onclick="toggleCompletionMember(this)">S</div>
+<span id="mb-csel" style="display:contents"></span>
 </div>
 <button class="cp-btn cp-btn-cal" onclick="addCalendarEvent()" title="Ajouter au calendrier">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 14v-2m0 2h-2m2 0h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -853,12 +822,7 @@ Confirmer
 </div>
 </div>
 </div>
-<script>const MEMBERS={
-P:{grad:'linear-gradient(135deg,#FF4F3B,#E8357A)',name:'Julien'},
-M:{grad:'linear-gradient(135deg,#FFA500,#FF4F3B)',name:'Carole'},
-L:{grad:'linear-gradient(135deg,#6C4EE8,#00BCD4)',name:'Louna'},
-S:{grad:'linear-gradient(135deg,#00BCD4,#7BC820)',name:'Léa'},
-};
+<script>let MEMBERS={};
 const CAT_STYLE={
 Maison:{bg:'rgba(123,200,32,.13)',c:'#7BC820'},
 École:{bg:'rgba(0,188,212,.13)',c:'#00BCD4'},
@@ -925,7 +889,7 @@ n.classList.toggle('active',onclick.includes("'"+id+"'"));
 function initDate(){
 const d=new Date();
 const s=d.toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-document.getElementById('today-date').textContent=s.charAt(0).toUpperCase()+s.slice(1)+' · 3 membres en ligne';
+document.getElementById('today-date').textContent=s.charAt(0).toUpperCase()+s.slice(1);
 }
 function updateAlerts(){
 const today=new Date();today.setHours(0,0,0,0);
@@ -1089,13 +1053,13 @@ doneContainer.innerHTML=`<div class="k-empty">${EMPTY_ICON}<br>Aucune tâche ter
 const top5=doneTasks.slice(0,5);
 top5.forEach(t=>{
 const cat=CAT_STYLE[t.cat]||CAT_STYLE.Autre;
-const avs=(t.members||[]).filter(m=>m&&MEMBERS[m]).map(m=>`<div class="k-av" style="background:${MEMBERS[m].grad}">${m}</div>`).join('');
+const avs=(t.members||[]).filter(m=>m&&MEMBERS[m]).map(m=>`<div class="k-av" style="background:${MEMBERS[m].grad}">${MEMBERS[m].init}</div>`).join('');
 const div=document.createElement('div');
 div.className='k-done-item';
 div.style.cursor='pointer';
 div.onclick=()=>editTask(t.id);
 const doneBy=t.completedBy&&MEMBERS[t.completedBy]
-? `<div class="k-av" style="background:${MEMBERS[t.completedBy].grad};border:2px solid var(--lime);">${t.completedBy}</div>`
+? `<div class="k-av" style="background:${MEMBERS[t.completedBy].grad};border:2px solid var(--lime);">${MEMBERS[t.completedBy].init}</div>`
 :avs;
 div.innerHTML=`
 <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="rgba(123,200,32,.15)" stroke="#7BC820" stroke-width="1.8"/><path d="M8 12l3 3 5-5" stroke="#7BC820" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1144,7 +1108,7 @@ hideRowTooltip();
 div.addEventListener('mousemove',e=>positionTooltip(e));
 const cat=CAT_STYLE[t.cat]||CAT_STYLE.Autre;
 const isOverdue=t.due&&new Date(t.due)<new Date()&&t.status!=='done';
-const avs=(t.members||[]).filter(m=>m&&MEMBERS[m]).map(m=>`<div class="k-av" style="background:${MEMBERS[m].grad}">${m}</div>`).join('');
+const avs=(t.members||[]).filter(m=>m&&MEMBERS[m]).map(m=>`<div class="k-av" style="background:${MEMBERS[m].grad}">${MEMBERS[m].init}</div>`).join('');
 div.innerHTML=`
 <div class="k-prio-bar" style="background:${PRIO_COLOR[t.prio]}"></div>
 <div style="display:flex;align-items:flex-start;justify-content:space-between;padding-left:8px;margin-bottom:6px;">
@@ -1188,7 +1152,7 @@ const style=assigned
 ? `background:${m.grad};color:#fff;border-color:transparent;`
 :`background:var(--card2);color:var(--muted);border:1px solid var(--border);`;
 return `<button onclick="toggleListMember(${t.id},'${key}')" title="${m.name}"
-style="width:22px;height:22px;border-radius:50%;font-size:9px;font-weight:700;cursor:pointer;${style}flex-shrink:0;">${key}</button>`;
+style="width:22px;height:22px;border-radius:50%;font-size:9px;font-weight:700;cursor:pointer;${style}flex-shrink:0;">${m.init}</button>`;
 }).join('');
 const nobodyActive=t.members.length===0;
 const nobodyBtn=`<button onclick="toggleListMember(${t.id},'NONE')" title="Personne"
@@ -1364,12 +1328,7 @@ el.classList.add('active');
 }
 renderTasks();
 }
-const MEMBER_GRADS={
-P:'linear-gradient(135deg,#FF4F3B,#E8357A)',
-M:'linear-gradient(135deg,#FFA500,#FF4F3B)',
-L:'linear-gradient(135deg,#6C4EE8,#00BCD4)',
-S:'linear-gradient(135deg,#00BCD4,#7BC820)',
-};
+const MEMBER_GRADS=new Proxy({},{get:(_,k)=>MEMBERS[k]&&MEMBERS[k].grad});
 function toggleMemberFilter(m,el){
 if(filterMembers.includes(m)){
 filterMembers=filterMembers.filter(x=>x!==m);
@@ -1538,7 +1497,7 @@ return;
 }
 list.innerHTML=archives.map((t,i)=>{
 const cat=CAT_STYLE[t.cat]||CAT_STYLE.Autre;
-const avs=(t.members||[]).filter(m=>m&&MEMBERS[m]).map(m=>`<div class="k-av" style="background:${MEMBERS[m].grad}">${m}</div>`).join('');
+const avs=(t.members||[]).filter(m=>m&&MEMBERS[m]).map(m=>`<div class="k-av" style="background:${MEMBERS[m].grad}">${MEMBERS[m].init}</div>`).join('');
 return `<div style="display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--border);">
 <input type="checkbox" class="archive-cb" data-idx="${i}" onchange="updateArchivesSelCount()"
 style="width:15px;height:15px;flex-shrink:0;cursor:pointer;accent-color:var(--violet);">
@@ -1774,7 +1733,7 @@ return;
 }
 list.innerHTML=doneTasks.map((t,i)=>{
 const cat=CAT_STYLE[t.cat]||CAT_STYLE.Autre;
-const avs=(t.members||[]).filter(m=>m&&MEMBERS[m]).map(m=>`<div class="k-av" style="background:${MEMBERS[m].grad}">${m}</div>`).join('');
+const avs=(t.members||[]).filter(m=>m&&MEMBERS[m]).map(m=>`<div class="k-av" style="background:${MEMBERS[m].grad}">${MEMBERS[m].init}</div>`).join('');
 return `<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);">
 <input type="checkbox" class="done-cb" data-id="${t.id}" onchange="updateDoneSelCount()"
 style="width:15px;height:15px;flex-shrink:0;cursor:pointer;accent-color:var(--coral);">
@@ -1973,7 +1932,6 @@ cRender();
 const EV_SK='fh_events_v2';
 const EV_FERIES_DEFAULT={'2026-01-01':"Jour de l'An",'2026-04-06':'Lundi de Pâques','2026-05-01':'Fête du Travail','2026-05-08':'Victoire 1945','2026-05-14':'Ascension','2026-05-25':'Lundi de Pentecôte','2026-07-14':'Fête Nationale','2026-08-15':'Assomption','2026-11-01':'Toussaint','2026-11-11':'Armistice','2026-12-25':'Noël'};
 const EV_CATS={'RDV médical':{bg:'rgba(0,201,167,.15)',c:'#00C9A7',dot:'#00C9A7'},'Sport / activité':{bg:'rgba(108,78,232,.15)',c:'#6C4EE8',dot:'#6C4EE8'},'École / réunion':{bg:'rgba(0,188,212,.15)',c:'#00BCD4',dot:'#00BCD4'},'Sortie famille':{bg:'rgba(123,200,32,.15)',c:'#7BC820',dot:'#7BC820'},'Anniversaire':{bg:'rgba(232,53,122,.15)',c:'#E8357A',dot:'#E8357A'},'Vacances':{bg:'rgba(255,165,0,.15)',c:'#FFA500',dot:'#FFA500'},'Autre':{bg:'rgba(160,160,160,.15)',c:'#aaa',dot:'#aaa'}};
-const UP_MBR={J:{grad:'linear-gradient(135deg,#FF4F3B,#E8357A)',name:'Julien'},C:{grad:'linear-gradient(135deg,#FFA500,#FF4F3B)',name:'Carole'},L:{grad:'linear-gradient(135deg,#6C4EE8,#00BCD4)',name:'Louna'},S:{grad:'linear-gradient(135deg,#00BCD4,#7BC820)',name:'Léa'}};
 let cFeries=JSON.parse(localStorage.getItem('fh_feries')||JSON.stringify(EV_FERIES_DEFAULT));
 let cView='month',cPivot=new Date(),cEvents=[],cEditId=null;
 let upCatFilter='all',upMbrFilter=null;
@@ -2107,7 +2065,7 @@ function cRenderUpcoming(){
   const uf=document.getElementById('up-filters');
   if(uf)uf.innerHTML=`<button class="pill ${upCatFilter==='all'?'active':''}" onclick="upFilterCat('all')" style="font-size:10px;padding:3px 8px">Tous</button>`+Object.entries(EV_CATS).map(([c,s])=>`<button class="pill ${upCatFilter===c?'active':''}" onclick="upFilterCat('${c}')" style="font-size:10px;padding:3px 8px;display:flex;align-items:center;gap:3px"><span style="width:5px;height:5px;border-radius:50%;background:${s.dot};flex-shrink:0"></span>${c}</button>`).join('');
   const mf=document.getElementById('up-member-filters');
-  if(mf)mf.innerHTML=Object.entries(UP_MBR).map(([k,m])=>`<button onclick="upFilterMbr('${k}')" style="width:24px;height:24px;border-radius:50%;font-size:10px;font-weight:700;cursor:pointer;border:none;background:${m.grad};color:#fff;opacity:${upMbrFilter===null||upMbrFilter===k?1:.4};outline:${upMbrFilter===k?'2px solid var(--text)':'none'};transition:all .15s" title="${m.name}">${k}</button>`).join('');
+  if(mf)mf.innerHTML=Object.entries(MEMBERS).map(([k,m])=>`<button onclick="upFilterMbr('${k}')" style="width:24px;height:24px;border-radius:50%;font-size:10px;font-weight:700;cursor:pointer;border:none;background:${m.grad};color:#fff;opacity:${upMbrFilter===null||upMbrFilter===k?1:.4};outline:${upMbrFilter===k?'2px solid var(--text)':'none'};transition:all .15s" title="${m.name}">${m.init}</button>`).join('');
   const el=document.getElementById('cal-upcoming');if(!el)return;
   const td=cDs(new Date()),in30=cDs(new Date(Date.now()+30*86400000)),tom=cDs(new Date(Date.now()+86400000));
   let up=cEvents.filter(e=>e.dateStart>=td&&e.dateStart<=in30);
@@ -2119,7 +2077,7 @@ function cRenderUpcoming(){
     const s=EV_CATS[e.cat]||EV_CATS['Autre'],d=new Date(e.dateStart+'T12:00:00');
     const dl=e.dateStart===td?"Aujourd'hui":e.dateStart===tom?"Demain":d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
     const time=!e.allDay&&e.timeStart?' · '+e.timeStart:'';
-    const avs=(e.members||[]).filter(k=>UP_MBR[k]).map(k=>`<span style="width:18px;height:18px;border-radius:50%;background:${UP_MBR[k].grad};color:#fff;font-size:8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--card);margin-left:-4px" title="${UP_MBR[k].name}">${k}</span>`).join('');
+    const avs=(e.members||[]).filter(k=>mm(k)).map(k=>`<span style="width:18px;height:18px;border-radius:50%;background:${mm(k).grad};color:#fff;font-size:8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--card);margin-left:-4px" title="${mm(k).name}">${mm(k).init}</span>`).join('');
     return`<div style="display:flex;gap:7px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .15s" onclick="openEvEdit(${e.id})" onmouseenter="this.style.opacity='.7'" onmouseleave="this.style.opacity='1'"><div style="width:3px;min-height:32px;border-radius:2px;background:${s.dot};flex-shrink:0"></div><div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.title}</div><div style="font-size:10px;color:var(--muted);margin-top:1px"><span style="color:${s.c};font-weight:600">${dl}${time}</span>${e.location?` · 📍 ${e.location}`:''}</div></div>${avs?`<div style="display:flex;flex-shrink:0;padding-left:4px">${avs}</div>`:''}</div>`;
   }).join('')+`<div style="text-align:center;margin-top:10px"><button class="btn btn-primary" onclick="openEvModal()" style="font-size:11px;padding:5px 12px">+ Nouveau RDV</button></div>`;
 }
@@ -2163,7 +2121,7 @@ function openDayModal(ds){
   document.getElementById('day-modal-body').innerHTML=evs.map(e=>{
     const s=EV_CATS[e.cat]||EV_CATS['Autre'];
     const time=e.allDay?'Toute la journée':(e.timeStart||'')+(e.timeEnd?' → '+e.timeEnd:'');
-    const avs=(e.members||[]).filter(k=>UP_MBR[k]).map(k=>`<span style="width:20px;height:20px;border-radius:50%;background:${UP_MBR[k].grad};color:#fff;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--card);margin-left:-4px" title="${UP_MBR[k].name}">${k}</span>`).join('');
+    const avs=(e.members||[]).filter(k=>mm(k)).map(k=>`<span style="width:20px;height:20px;border-radius:50%;background:${mm(k).grad};color:#fff;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--card);margin-left:-4px" title="${mm(k).name}">${mm(k).init}</span>`).join('');
     return`<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--card2);margin-bottom:8px;cursor:pointer;border:1px solid transparent;transition:border-color .15s"
       onclick="closeDayModal();openEvEdit(${e.id})"
       onmouseenter="this.style.borderColor='var(--sky)'"
@@ -2204,10 +2162,10 @@ function evAutoEndTime(){
 }
 function evToggleAllDay(){const a=document.getElementById('ev-allday').checked;document.getElementById('ev-g-ts').style.display=a?'none':'';document.getElementById('ev-g-te').style.display=a?'none':'';}
 function cRenderMemberBtns(sel){
-  document.getElementById('ev-members').innerHTML=Object.entries(UP_MBR).map(([k,m])=>{const a=sel.includes(k);return`<button onclick="evToggleMbr('${k}',this,'${m.grad}')" style="width:30px;height:30px;border-radius:50%;font-size:11px;font-weight:700;cursor:pointer;border:2px solid ${a?'transparent':'var(--border)'};background:${a?m.grad:'var(--card2)'};color:${a?'#fff':'var(--muted)'};transition:all .18s" title="${m.name}">${k}</button>`;}).join('');
+  document.getElementById('ev-members').innerHTML=Object.entries(MEMBERS).map(([k,m])=>{const a=sel.includes(k);return`<button data-k="${k}" onclick="evToggleMbr('${k}',this,'${m.grad}')" style="width:30px;height:30px;border-radius:50%;font-size:11px;font-weight:700;cursor:pointer;border:2px solid ${a?'transparent':'var(--border)'};background:${a?m.grad:'var(--card2)'};color:${a?'#fff':'var(--muted)'};transition:all .18s" title="${m.name}">${m.init}</button>`;}).join('');
 }
 function evToggleMbr(k,btn,grad){const a=btn.style.border.includes('transparent');btn.style.background=a?'var(--card2)':grad;btn.style.color=a?'var(--muted)':'#fff';btn.style.border=a?'2px solid var(--border)':'2px solid transparent';}
-function evGetMbrs(){return Array.from(document.querySelectorAll('#ev-members button')).filter(b=>b.style.border.includes('transparent')).map(b=>b.textContent.trim());}
+function evGetMbrs(){return Array.from(document.querySelectorAll('#ev-members button')).filter(b=>b.style.border.includes('transparent')).map(b=>b.dataset.k);}
 function evCount(el){const n=el.value.length,c=document.getElementById('ev-cnt');if(!c)return;c.textContent=n+'/80';c.style.opacity=n>64?'1':'.5';c.style.color=n>72?'var(--coral)':n>64?'var(--amber)':'var(--muted)';}
 function openEvModal(pre){
   cEditId=null;document.getElementById('ev-modal-title').textContent='Nouvel événement';document.getElementById('ev-btn-del').style.display='none';
@@ -2250,6 +2208,65 @@ function deleteEv(){
 </script>
 <div id="row-tooltip" class="row-tooltip"><div class="row-tooltip-title" id="row-tooltip-title"></div><div class="row-tooltip-desc" id="row-tooltip-desc"></div><div class="row-tooltip-arrow"></div></div>
 <style>
+.mb-row{display:flex;gap:10px;align-items:flex-start;padding:10px;margin-bottom:8px;background:var(--bg2);border:1px solid var(--border);border-radius:14px}
+.mb-sw{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.mb-dot{width:18px;height:18px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .12s}
+.mb-dot:hover{transform:scale(1.15)}.mb-dot.on{border-color:var(--text);box-shadow:0 0 0 2px var(--card) inset}
+</style>
+<div class="modal-overlay" id="mb-modal" onclick="if(event.target===this)mbClose()">
+<div class="modal" style="width:460px;max-width:95vw;max-height:90vh;overflow-y:auto">
+<div class="modal-title" style="display:flex;align-items:center;justify-content:space-between"><span>⚙️ Membres de la famille</span><button class="btn" style="padding:5px 10px" onclick="mbClose()">✕</button></div>
+<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:14px">Ces profils sont ceux auxquels on attribue les tâches et les rendez-vous. Seul l’administrateur de la famille peut modifier cette liste.</div>
+<div id="mb-list"></div>
+<button class="btn" style="width:100%;justify-content:center" onclick="mbAdd()">＋ Ajouter un membre</button>
+<div id="mb-msg" style="font-size:12px;color:var(--coral);min-height:16px;margin-top:10px"></div>
+<div class="modal-footer"><button class="btn" onclick="mbClose()">Annuler</button><button class="btn btn-primary" onclick="mbSave()">✓ Enregistrer</button></div>
+</div></div>
+<script id="members-js">
+const MB_KEY='fh_members_v1';
+const MB_COLORS=['linear-gradient(135deg,#FF4F3B,#E8357A)','linear-gradient(135deg,#FFA500,#FF4F3B)','linear-gradient(135deg,#6C4EE8,#00BCD4)','linear-gradient(135deg,#00BCD4,#7BC820)','linear-gradient(135deg,#7BC820,#00C9A7)','linear-gradient(135deg,#E8357A,#6C4EE8)','linear-gradient(135deg,#00C9A7,#00BCD4)','linear-gradient(135deg,#FFA500,#7BC820)'];
+const MB_LEGACY={J:'P',C:'M'};
+let MB_LIST=[],MB_DRAFT=[],IS_OWNER=false,FAM_NAME='';
+const mb$=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function mm(k){return MEMBERS[k]||MEMBERS[MB_LEGACY[k]]||null}
+function mbInit(n){return esc((String(n||'').trim().charAt(0)||'?').toUpperCase())}
+function mbLoad(){let a=[];try{a=JSON.parse(localStorage.getItem(MB_KEY)||'[]')}catch(e){}
+MB_LIST=Array.isArray(a)?a.filter(m=>m&&m.id):[];MEMBERS={};
+const cnt={};MB_LIST.forEach(m=>{const k=mbInit(m.name);cnt[k]=(cnt[k]||0)+1});
+MB_LIST.forEach(m=>{let i=mbInit(m.name);if(cnt[i]>1){const n=String(m.name||'').trim();i=esc(n.charAt(0).toUpperCase()+n.charAt(1).toLowerCase())}MEMBERS[m.id]={grad:MB_COLORS[(m.c||0)%MB_COLORS.length],name:esc(m.name),role:esc(m.role),init:i}})}
+function mbRenderDom(){
+filterMembers=filterMembers.filter(x=>MEMBERS[x]);
+const side=mb$('mb-side');
+if(side){let h='<div class="section-label">'+esc(FAM_NAME||'Ma famille')+'</div>';
+MB_LIST.forEach(m=>{const g=MEMBERS[m.id];h+='<div class="member-row"><div class="av" style="background:'+g.grad+'">'+g.init+'</div><div><div class="mname">'+g.name+'</div><div class="mrole">'+g.role+'</div></div></div>'});
+if(!MB_LIST.length)h+='<div style="font-size:11px;color:var(--muted);padding:4px 6px;line-height:1.5">Aucun membre pour l’instant.</div>';
+if(IS_OWNER)h+='<button class="btn" style="width:100%;justify-content:center;margin-top:8px;padding:6px 10px;font-size:11px" onclick="mbOpen()">⚙️ Gérer les membres</button>';
+side.innerHTML=h}
+const pills=mb$('mb-pills');
+if(pills)pills.innerHTML=MB_LIST.map(m=>{const g=MEMBERS[m.id],on=filterMembers.includes(m.id);return '<span class="pill member-pill'+(on?' active':'')+'"'+(on?' style="background:'+g.grad+'"':'')+' onclick="toggleMemberFilter(\''+m.id+'\',this)"><span class="pill-av" style="background:'+g.grad+'">'+g.init+'</span> '+g.name+'</span>'}).join('');
+const ms=mb$('mb-msel');
+if(ms)ms.innerHTML=MB_LIST.map(m=>{const g=MEMBERS[m.id];return '<div class="ms-btn" data-m="'+m.id+'" style="background:'+g.grad+'" title="'+g.name+'" onclick="toggleMember(this)">'+g.init+'</div>'}).join('');
+const cs=mb$('mb-csel');
+if(cs)cs.innerHTML=MB_LIST.map(m=>{const g=MEMBERS[m.id];return '<div class="ms-btn" data-cm="'+m.id+'" style="background:'+g.grad+'" title="'+g.name+'" onclick="toggleCompletionMember(this)">'+g.init+'</div>'}).join('')}
+function mbSetFamily(name,owner){FAM_NAME=name||'';IS_OWNER=!!owner;
+const t=mb$('page-title');if(t)t.textContent='Bonjour, famille '+(FAM_NAME||'')+' 👋';
+mbLoad();mbRenderDom();try{renderTasks();updateStats();cRender()}catch(e){console.error(e)}}
+function mbOpen(){if(!IS_OWNER)return;MB_DRAFT=MB_LIST.map(m=>({id:m.id,name:m.name||'',role:m.role||'',c:m.c||0}));mb$('mb-msg').textContent='';mbDraftRender();mb$('mb-modal').classList.add('open')}
+function mbClose(){mb$('mb-modal').classList.remove('open')}
+function mbDraftRender(){mb$('mb-list').innerHTML=MB_DRAFT.map((m,i)=>'<div class="mb-row"><div class="av" style="background:'+MB_COLORS[m.c%MB_COLORS.length]+';width:34px;height:34px;font-size:14px">'+mbInit(m.name)+'</div><div style="flex:1;min-width:0"><input class="form-input" maxlength="20" placeholder="Prénom" value="'+esc(m.name)+'" oninput="MB_DRAFT['+i+'].name=this.value"><input class="form-input" style="margin-top:6px" maxlength="24" placeholder="Rôle (ex. Papa, Maman, 12 ans)" value="'+esc(m.role)+'" oninput="MB_DRAFT['+i+'].role=this.value"><div class="mb-sw">'+MB_COLORS.map((g,c)=>'<span class="mb-dot'+(m.c%MB_COLORS.length===c?' on':'')+'" style="background:'+g+'" onclick="MB_DRAFT['+i+'].c='+c+';mbDraftRender()"></span>').join('')+'</div></div><button class="btn" style="padding:5px 9px;color:var(--coral);border-color:rgba(255,79,59,.3)" title="Retirer" onclick="mbDel('+i+')">🗑</button></div>').join('')}
+function mbAdd(){if(MB_DRAFT.length>=12){mb$('mb-msg').textContent='12 membres au maximum.';return}
+MB_DRAFT.push({id:'m'+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(36)).join(''),name:'',role:'',c:MB_DRAFT.length%MB_COLORS.length});mb$('mb-msg').textContent='';mbDraftRender();
+const ins=document.querySelectorAll('#mb-list .mb-row');const last=ins[ins.length-1];if(last){last.scrollIntoView({block:'nearest'});const i=last.querySelector('input');if(i)i.focus()}}
+function mbDel(i){const m=MB_DRAFT[i];if(!m)return;if(confirm('Retirer « '+(m.name||'ce membre')+' » ? Ses tâches et rendez-vous restent, mais sans son avatar.')){MB_DRAFT.splice(i,1);mbDraftRender()}}
+function mbSave(){if(!IS_OWNER)return;
+const list=MB_DRAFT.map((m,i)=>({id:m.id,name:String(m.name).trim().slice(0,20),role:String(m.role).trim().slice(0,24),c:m.c%MB_COLORS.length,o:i}));
+if(list.some(m=>!m.name)){mb$('mb-msg').textContent='Chaque membre doit avoir un prénom.';return}
+try{localStorage.setItem(MB_KEY,JSON.stringify(list))}catch(e){mb$('mb-msg').textContent='Enregistrement impossible.';return}
+mbLoad();mbRenderDom();try{renderTasks();updateStats();cRender()}catch(e){console.error(e)}mbClose()}
+mbLoad();mbRenderDom();
+</script>
+<style>
 #auth-ov{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:radial-gradient(640px 420px at 12% 8%,rgba(255,79,59,.22),transparent 62%),radial-gradient(680px 520px at 92% 92%,rgba(108,78,232,.28),transparent 62%),radial-gradient(420px 320px at 85% 10%,rgba(0,188,212,.14),transparent 65%),var(--bg)}
 #auth-box{width:100%;max-width:410px;margin:auto;background:var(--card);border:1px solid var(--border2);border-radius:26px;padding:30px 26px 24px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
 .au-logo{width:60px;height:60px;border-radius:18px;margin:0 auto 14px;background:linear-gradient(135deg,var(--coral),var(--violet));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(108,78,232,.45)}
@@ -2289,9 +2306,9 @@ import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmai
 import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,collection,onSnapshot,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAVJsL_hlbnXQAuPQV7xt5aZd4_Vvs8s-E",authDomain:"familyhub-74737.firebaseapp.com",projectId:"familyhub-74737",storageBucket:"familyhub-74737.firebasestorage.app",messagingSenderId:"834704322259",appId:"1:834704322259:web:2ae315ad8fd9ddd0e2ee26"});
 const auth=getAuth(app);let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
-const COLS={fh_tasks_v2:'tasks',fh_archives_v1:'archives',fh_events_v2:'events',fh_feries:'feries'};
-const REFRESH={fh_tasks_v2:()=>{load();renderTasks();updateStats();updateAlerts()},fh_archives_v1:()=>{},fh_events_v2:()=>{cLoad();cRender()},fh_feries:()=>{cFeries=JSON.parse(localStorage.getItem('fh_feries')||'{}');cRender()}};
-let fid=null,famName='',applying=false,unsubs=[];const last={};
+const COLS={fh_tasks_v2:'tasks',fh_archives_v1:'archives',fh_events_v2:'events',fh_feries:'feries',fh_members_v1:'members'};
+const REFRESH={fh_tasks_v2:()=>{load();renderTasks();updateStats();updateAlerts()},fh_archives_v1:()=>{},fh_events_v2:()=>{cLoad();cRender()},fh_feries:()=>{cFeries=JSON.parse(localStorage.getItem('fh_feries')||'{}');cRender()},fh_members_v1:()=>{mbLoad();mbRenderDom();renderTasks();updateStats();cRender()}};
+let fid=null,famName='',isOwner=false,applying=false,unsubs=[];const last={};
 const _set=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===localStorage&&COLS[k])push(k,v)};
 const $=id=>document.getElementById(id);
@@ -2303,13 +2320,13 @@ for(const i in n)if(n[i]!==o[i]){b.set(doc(db,'families',fid,COLS[k],i),{d:n[i],
 for(const i in o)if(!(i in n)){b.delete(doc(db,'families',fid,COLS[k],i));if(++c>=400)flush()}
 last[k]=n;if(c)flush()}
 function listen(k){return onSnapshot(collection(db,'families',fid,COLS[k]),s=>{if(s.metadata.hasPendingWrites)return;const m={};s.forEach(d=>m[d.id]=d.data().d);last[k]=m;let j;
-if(k==='fh_feries'){const o={};for(const i in m)o[i]=JSON.parse(m[i]);j=JSON.stringify(o)}else j=JSON.stringify(Object.values(m).map(x=>JSON.parse(x)).sort((a,b)=>a.id>b.id?1:a.id<b.id?-1:0));
+if(k==='fh_feries'){const o={};for(const i in m)o[i]=JSON.parse(m[i]);j=JSON.stringify(o)}else j=JSON.stringify(Object.values(m).map(x=>JSON.parse(x)).sort((a,b)=>((a.o||0)-(b.o||0))||(a.id>b.id?1:a.id<b.id?-1:0)));
 if(j===localStorage.getItem(k))return;applying=true;try{_set.call(localStorage,k,j);REFRESH[k]()}catch(e){console.error(e)}applying=false},e=>console.error(e))}
-function seed(){push('fh_tasks_v2',JSON.stringify(tasks));push('fh_archives_v1',JSON.stringify(getArchives()));push('fh_events_v2',JSON.stringify(cEvents));push('fh_feries',JSON.stringify(cFeries))}
-function start(){unsubs.forEach(u=>u());unsubs=Object.keys(COLS).map(listen);$('auth-ov').style.display='none';chip()}
+function seed(){push('fh_feries',JSON.stringify(cFeries))}
+function start(){unsubs.forEach(u=>u());unsubs=Object.keys(COLS).map(listen);$('auth-ov').style.display='none';chip();if(window.mbSetFamily)mbSetFamily(famName,isOwner)}
 function chip(){let c=$('fam-chip');if(!c){document.querySelector('.theme-wrap').insertAdjacentHTML('afterend','<div id="fam-chip" style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2);line-height:1.7"></div>');c=$('fam-chip')}
-c.innerHTML='<div class="section-label" style="margin-bottom:4px">Synchronisation</div>🟢 <b>'+famName+'</b><br>Code : <b id="fam-code" style="letter-spacing:1px">'+fid+'</b> <a href="#" id="fam-copy" style="color:var(--violet)">Copier</a><br><a href="#" id="fam-out" style="color:var(--muted)">Se déconnecter</a>';
-$('fam-copy').onclick=e=>{e.preventDefault();navigator.clipboard&&navigator.clipboard.writeText(fid);showToast&&showToast('Code copié')};
+c.innerHTML='<div class="section-label" style="margin-bottom:4px">Synchronisation</div>🟢 <b id="fam-nm"></b><br>Code : <b id="fam-code" style="letter-spacing:1px">'+fid+'</b> <a href="#" id="fam-copy" style="color:var(--violet)">Copier</a><br><a href="#" id="fam-out" style="color:var(--muted)">Se déconnecter</a>';
+$('fam-nm').textContent=famName+(isOwner?' (admin)':'');$('fam-copy').onclick=e=>{e.preventDefault();navigator.clipboard&&navigator.clipboard.writeText(fid);showToast&&showToast('Code copié')};
 $('fam-out').onclick=e=>{e.preventDefault();signOut(auth)}}
 const logoSvg='<svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z" fill="#fff" fill-opacity=".95"/></svg>';
 const head=t=>`<div class="au-logo">${logoSvg}</div><div class="au-title">Family<span>Hub</span></div><div class="au-tag">${t}</div>`;
@@ -2329,17 +2346,17 @@ const fg=$('a-forgot');if(fg)fg.onclick=async e=>{e.preventDefault();const m=$('
 function familyUI(u){$('auth-ov').style.display='flex';
 $('auth-box').innerHTML=head('Bienvenue ! Dernière étape : ta famille')+
 `<div class="au-who">Connecté : <b id="f-mail"></b></div>
-<div class="au-opt"><div class="au-opt-t">🏡 Créer une nouvelle famille</div><div class="au-opt-s">Tu seras le premier membre et tu recevras un code à partager avec tes proches.</div><input id="f-name" class="au-in" placeholder="Nom de la famille"><button id="f-new" class="btn btn-primary au-go">Créer ma famille</button></div>
+<div class="au-opt"><div class="au-opt-t">🏡 Créer une nouvelle famille</div><div class="au-opt-s">Tu seras le premier membre et tu recevras un code à partager avec tes proches.</div><input id="f-first" class="au-in" placeholder="Ton prénom" maxlength="20" autocomplete="given-name"><input id="f-name" class="au-in" style="margin-top:8px" placeholder="Nom de la famille"><button id="f-new" class="btn btn-primary au-go">Créer ma famille</button></div>
 <div class="au-or">ou</div>
 <div class="au-opt"><div class="au-opt-t">🔑 Rejoindre une famille</div><div class="au-opt-s">Saisis le code que t’a communiqué un proche.</div><input id="f-code" class="au-in au-code" placeholder="CODE FAMILLE" maxlength="12" autocapitalize="characters" autocomplete="off"><button id="f-join" class="btn au-go">Rejoindre</button></div>
 <a href="#" id="f-out" class="au-link">Changer de compte</a>`+msgBox;
 $('f-mail').textContent=u.email||'';
 $('f-out').onclick=e=>{e.preventDefault();signOut(auth)};
-$('f-new').onclick=async()=>{err('');const n=$('f-name').value.trim();if(!n)return err('Donne un nom à ta famille.');const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>A[x%A.length]).join('');
-try{await setDoc(doc(db,'families',code),{name:n,members:{[u.uid]:true},createdAt:serverTimestamp()});await setDoc(doc(db,'users',u.uid),{familyId:code,email:u.email});fid=code;famName=n;Object.keys(COLS).forEach(k=>last[k]={});seed();start()}catch(e){err(msg(e))}};
+$('f-new').onclick=async()=>{err('');const first=$('f-first').value.trim(),n=$('f-name').value.trim();if(!first)return err('Indique ton prénom.');if(!n)return err('Donne un nom à ta famille.');const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>A[x%A.length]).join('');
+try{await setDoc(doc(db,'families',code),{name:n,owner:u.uid,members:{[u.uid]:true},createdAt:serverTimestamp()});await setDoc(doc(db,'users',u.uid),{familyId:code,email:u.email});fid=code;famName=n;isOwner=true;Object.keys(COLS).forEach(k=>last[k]={});localStorage.setItem('fh_members_v1',JSON.stringify([{id:'m'+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(36)).join(''),name:first.slice(0,20),role:'',c:0,o:0}]));seed();start()}catch(e){err(msg(e))}};
 $('f-join').onclick=async()=>{err('');const code=$('f-code').value.trim().toUpperCase();if(code.length<8)return err('Code invalide.');
 try{await updateDoc(doc(db,'families',code),{['members.'+u.uid]:true});await setDoc(doc(db,'users',u.uid),{familyId:code,email:u.email});await enter(code)}catch(e){err(msg(e))}}}
-async function enter(code){fid=code;const f=await getDoc(doc(db,'families',code));famName=f.exists()?f.data().name:'';start()}
+async function enter(code){fid=code;const f=await getDoc(doc(db,'families',code));const d=f.exists()?f.data():{};famName=d.name||'';const uid=auth.currentUser.uid;let own=d.owner;if(!own){try{await updateDoc(doc(db,'families',code),{owner:uid});own=uid}catch(e){console.error(e)}}isOwner=(own===uid);start()}
 onAuthStateChanged(auth,async u=>{unsubs.forEach(x=>x());unsubs=[];fid=null;if(!u)return loginUI();$('auth-ov').style.display='flex';$('auth-box').innerHTML=head('Chargement…');
 try{const s=await getDoc(doc(db,'users',u.uid));if(s.exists()&&s.data().familyId)await enter(s.data().familyId);else familyUI(u)}catch(e){loginUI();err(msg(e))}});
 </script>
