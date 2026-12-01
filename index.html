@@ -1301,11 +1301,19 @@ if(tt&&tt.style.display!=='none')positionTooltip(e);
 });
 function drop(e,status){
 e.preventDefault();
+document.querySelectorAll('.k-col.drag-over').forEach(x=>x.classList.remove('drag-over'));
 if(dragId===null)return;
-if(status==='overdue'){dragId=null;return;}
-const t=tasks.find(x=>x.id===dragId);
-if(t){const was=t.status;t.status=status;if(status==='done'&&was!=='done')recSpawn(t);save();renderTasks();}
-dragId=null;
+const t=tasks.find(x=>x.id===dragId);dragId=null;
+if(status==='overdue'){showToast('ℹ️ Une tâche passe « en retard » toute seule quand son échéance est dépassée.');return;}
+if(!t)return;
+const was=t.status,wasDue=t.due,wasOver=isOverdueT(t);
+if(was===status&&!wasOver)return;
+t.status=status;
+let reset=false;
+if(wasOver&&status!=='done'){t.due='';reset=true;}
+if(status==='done'&&was!=='done'){if(!t.completedAt)t.completedAt=todayStr();recSpawn(t);}
+save();renderTasks();
+if(reset&&window.showUndo)showUndo('📅 Échéance remise à zéro : « '+t.title+' » passe en « '+STATUS_LABEL[status]+' ».',()=>{t.status=was;t.due=wasDue;save();renderTasks();});
 }
 function filterCatBy(f,el){
 filterCat=f;
@@ -1704,6 +1712,7 @@ members:members,
 rec:document.getElementById('t-rec').value||undefined,
 priv:document.getElementById('t-priv').checked||undefined,
 };
+if(data.status==='todo'&&!members.length&&!data.due&&!data.priv){data.status='review';setTimeout(()=>showToast('💭 Sans responsable ni échéance : placée dans « En réflexion ».'),60);}
 if(editId){
 const idx=tasks.findIndex(t=>t.id===editId);
 if(idx<0){closeModal();showToast('⚠ Cette tâche a été supprimée entre-temps.');renderTasks();return;}
@@ -2463,6 +2472,8 @@ mbLoad();mbRenderDom();
 <style>
 .tm{display:flex;gap:4px;align-items:center}.tm-i{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.5px;min-width:0}.tm-b{width:30px;height:36px;flex-shrink:0;border-radius:9px;border:1px solid var(--border);background:var(--card2);color:var(--text2);font-size:16px;font-weight:700;cursor:pointer;line-height:1}.tm-b:hover{background:var(--card3)}
 .tm-ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.tm-ch span{font-size:10px;font-weight:700;color:var(--text2);background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:2px 7px;cursor:pointer;user-select:none}.tm-ch span:hover{background:var(--violet);color:#fff;border-color:transparent}
+.k-col.drag-over{outline:2px dashed var(--violet);outline-offset:-3px;background:rgba(108,78,232,.06)}
+.k-card.dragging{opacity:.45}
 .k-bdg{font-size:10px;font-weight:700;color:var(--text2);background:var(--card3);border-radius:8px;padding:1px 5px;white-space:nowrap}
 .cm-it{display:flex;gap:8px;margin-bottom:8px}.cm-b{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:6px 9px}
 .cm-h{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center}.cm-h b{color:var(--text2)}.cm-h a{margin-left:auto;color:var(--muted);text-decoration:none;cursor:pointer}
@@ -2484,6 +2495,12 @@ mbLoad();mbRenderDom();
 <div class="modal-footer"><button class="btn" onclick="nfPerm()">Alertes du navigateur</button><button class="btn" onclick="nfRead()">Tout marquer comme lu</button><button class="btn btn-primary" onclick="nfClose()">Fermer</button></div>
 </div></div>
 <script id="extras-js">
+function showUndo(msg,fn){let el=document.getElementById('fh-undo');
+if(!el){el=document.createElement('div');el.id='fh-undo';el.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:20000;background:var(--card);color:var(--text);border:1px solid var(--border2);border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px;display:flex;gap:12px;align-items:center;max-width:92vw';document.body.appendChild(el)}
+el.innerHTML='<span></span><button class="btn" style="padding:4px 10px;font-size:12px;flex-shrink:0">Annuler</button>';el.firstChild.textContent=msg;el.style.display='flex';
+clearTimeout(window._undoT);const close=()=>{el.style.display='none'};el.lastChild.onclick=()=>{close();fn()};window._undoT=setTimeout(close,9000)}
+document.addEventListener('dragover',e=>{const c=e.target.closest&&e.target.closest('.k-col');document.querySelectorAll('.k-col.drag-over').forEach(x=>{if(x!==c)x.classList.remove('drag-over')});if(c&&c.id!=='col-overdue')c.classList.add('drag-over')});
+document.addEventListener('dragend',()=>document.querySelectorAll('.k-col.drag-over').forEach(x=>x.classList.remove('drag-over')));
 function meId(){try{return MB_ME||''}catch(e){return ''}}
 function rawName(id){try{const m=MB_LIST.find(x=>x.id===id);return m?m.name:'Quelqu’un'}catch(e){return 'Quelqu’un'}}
 /* ---------- Répétition ---------- */
