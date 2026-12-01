@@ -113,17 +113,17 @@ Vue d'ensemble
 <div class="stat-icon" style="background:rgba(108,78,232,.13)">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" fill="#6C4EE8" opacity=".2"/><rect x="4" y="4" width="16" height="16" rx="3" stroke="#6C4EE8" stroke-width="1.8"/><path d="M8 9h8M8 12h5" stroke="#6C4EE8" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="15" r="3" fill="#00BCD4"/><path d="M14.5 15l1 1 2-2" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </div>
-<div class="stat-num g-vio" id="dash-tasks">7</div>
+<div class="stat-num g-vio" id="dash-tasks">–</div>
 <div class="stat-label">Tâches en cours</div>
-<div class="stat-chip" style="background:rgba(108,78,232,.12);color:var(--violet)" id="dash-overdue">2 en retard</div>
+<div class="stat-chip" style="background:rgba(108,78,232,.12);color:var(--violet)" id="dash-overdue">…</div>
 </div>
 <div class="stat-card sc2" style="cursor:pointer" onclick="scrollToSection('calendar')">
 <div class="stat-icon" style="background:rgba(255,79,59,.13)">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="3" fill="#FF4F3B" opacity=".2"/><rect x="3" y="5" width="18" height="16" rx="3" stroke="#FF4F3B" stroke-width="1.8"/><path d="M3 10h18" stroke="#FF4F3B" stroke-width="1.6"/><path d="M8 3v4M16 3v4" stroke="#FF4F3B" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="15" r="1.5" fill="#FF4F3B"/><circle cx="12" cy="15" r="1.5" fill="#FF4F3B"/></svg>
 </div>
-<div class="stat-num g-coral" id="dash-events">3</div>
+<div class="stat-num g-coral" id="dash-events">–</div>
 <div class="stat-label">Événements cette semaine</div>
-<div class="stat-chip" style="background:rgba(255,79,59,.12);color:var(--coral)">Foot · Dentiste · Réunion</div>
+<div class="stat-chip" id="dash-events-sub" style="background:rgba(255,79,59,.12);color:var(--coral);display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top">…</div>
 </div>
 <div class="stat-card sc3" style="cursor:pointer" onclick="scrollToSection('courses')">
 <div class="stat-icon" style="background:rgba(0,188,212,.13)">
@@ -131,7 +131,7 @@ Vue d'ensemble
 </div>
 <div class="stat-num g-sky">12</div>
 <div class="stat-label">Articles à acheter</div>
-<div class="stat-chip" style="background:rgba(0,188,212,.12);color:var(--sky)">3 urgents</div>
+<div class="stat-chip" style="background:rgba(0,188,212,.12);color:var(--sky)">Données d’exemple</div>
 </div>
 <div class="stat-card sc4" style="cursor:pointer" onclick="scrollToSection('budget')">
 <div class="stat-icon" style="background:rgba(123,200,32,.13)">
@@ -139,7 +139,7 @@ Vue d'ensemble
 </div>
 <div class="stat-num g-lime">1 840€</div>
 <div class="stat-label">Budget restant mars</div>
-<div class="stat-chip" style="background:rgba(123,200,32,.12);color:var(--lime)">68% restant</div>
+<div class="stat-chip" style="background:rgba(123,200,32,.12);color:var(--lime)">Données d’exemple</div>
 </div>
 </div>
 </      </div>
@@ -1977,7 +1977,7 @@ function setCView(v){cView=v;['month','week','agenda'].forEach(x=>document.getEl
 function cNav(d){if(cView==='week')cPivot=new Date(cPivot.getTime()+d*7*86400000);else cPivot=new Date(cPivot.getFullYear(),cPivot.getMonth()+d,1);cRender()}
 function cToday(){cPivot=new Date();cRender()}
 function cRender(){
-  cLoad();cRenderAlerts();cRenderLegend();cRenderUpcoming();
+  cLoad();cRenderAlerts();cRenderDash();cRenderLegend();cRenderUpcoming();
   const body=document.getElementById('cal-body');
   if(!body)return;
   if(cView==='month')cRenderMonth(body);
@@ -2080,6 +2080,17 @@ function cRenderAgenda(body){
 function cRenderLegend(){
   const el=document.getElementById('cal-legend');if(!el)return;
   el.innerHTML=Object.entries(EV_CATS).map(([k,v])=>`<span style="display:flex;align-items:center;gap:3px;font-size:10px;color:var(--text2)"><span style="width:6px;height:6px;border-radius:50%;background:${v.dot};flex-shrink:0"></span>${k}</span>`).join('');
+}
+function cRenderDash(){
+  const n=document.getElementById('dash-events'),chip=document.getElementById('dash-events-sub');if(!n||!chip)return;
+  const now=new Date(),td=cDs(now),dow=(now.getDay()+6)%7,sd=cDs(new Date(now.getFullYear(),now.getMonth(),now.getDate()+(6-dow)));
+  const hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const list=cEvents.filter(e=>{const s=e.dateStart,en=(e.dateEnd&&e.dateEnd.length===10)?e.dateEnd:s;if(!s||en<td||s>sd)return false;if(!e.allDay&&e.timeEnd&&en===td&&e.timeEnd<hm)return false;return true});
+  const first=e=>e.dateStart<td?td:e.dateStart;
+  list.sort((a,b)=>first(a).localeCompare(first(b))||(a.timeStart||'').localeCompare(b.timeStart||''));
+  n.textContent=list.length;
+  chip.textContent=list.length?list.slice(0,3).map(e=>{const s=e.dateStart;let p='';if(s<=td)p=(!e.allDay&&e.timeStart)?e.timeStart+' ':'';else p=parseD(s).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+' ';return p+e.title}).join(' · '):'Rien de prévu';
+  chip.title=list.map(e=>e.title).join(' · ');
 }
 function cRenderAlerts(){
   const bar=document.getElementById('cal-alert'),txt=document.getElementById('cal-alert-txt');if(!bar||!txt)return;
@@ -2560,7 +2571,7 @@ const now=new Date(),out=[];
 cEvents.forEach(e=>{if(!rmMine(e))return;const w=rmWhen(e);if(!w||now<w.t||now>w.en)return;const key=e.id+'_'+w.t.getTime();if(k.n[key])return;k.n[key]=1;out.push({eid:e.id,txt:'⏰ '+rmLabel(e)})});
 if(!out.length)return;const ks=Object.keys(k.n);if(ks.length>400)ks.slice(0,ks.length-300).forEach(z=>delete k.n[z]);
 localStorage.setItem(nfKey('rk'),JSON.stringify(k));nfAdd(out)}
-setInterval(()=>{try{rmScan();if(typeof cRenderAlerts==='function')cRenderAlerts()}catch(e){}},60000);
+setInterval(()=>{try{rmScan();if(typeof cRenderAlerts==='function'){cRenderAlerts();cRenderDash()}}catch(e){}},60000);
 function nfOpen(){nfRender();document.getElementById('nf-modal').classList.add('open')}
 function nfClose(){document.getElementById('nf-modal').classList.remove('open')}
 function nfRender(){const L=meId()?nfLoad():[];document.getElementById('nf-list').innerHTML=L.length?L.map(n=>{const d=new Date(n.ts);return '<div class="nf-it'+(n.read?'':' unread')+'" onclick="nfGo('+n.id+')"><span>'+(n.read?'•':'🔔')+'</span><div>'+esc(n.txt)+'<small>'+d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</small></div></div>'}).join(''):'<div class="cm-empty">Aucune notification pour l’instant.</div>'}
