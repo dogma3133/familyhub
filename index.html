@@ -2257,11 +2257,20 @@ function deleteEv(){
 <div id="rt-msg" style="font-size:12px;min-height:16px;margin-top:8px;line-height:1.5"></div>
 <div class="modal-footer"><button class="btn btn-primary" onclick="rtClose()">Fermer</button></div>
 </div></div>
+<div class="modal-overlay" id="me-modal" onclick="if(event.target===this)meClose()" style="z-index:10000">
+<div class="modal" style="width:440px;max-width:95vw;max-height:90vh;overflow-y:auto">
+<div class="modal-title" style="display:flex;align-items:center;justify-content:space-between"><span>👤 Qui es-tu dans la famille ?</span><button class="btn" style="padding:5px 10px" onclick="meClose()">✕</button></div>
+<div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px">Ton compte n’est relié à aucun profil. Choisis le tien dans la liste ou crée-le.</div>
+<div id="me-list"></div>
+<div id="me-new" style="margin-top:10px;padding-top:12px;border-top:1px solid var(--border)"><div style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:6px">Ou crée ton profil</div>
+<input id="me-name" class="form-input" maxlength="20" placeholder="Ton prénom"><input id="me-role" class="form-input" style="margin-top:6px" maxlength="24" placeholder="Rôle (ex. Papa)"><button class="btn btn-primary" style="margin-top:8px" onclick="meNew()">Créer mon profil</button></div>
+<div id="me-msg" style="font-size:12px;min-height:16px;margin-top:8px;line-height:1.5"></div>
+</div></div>
 <script id="members-js">
 const MB_KEY='fh_members_v1';
 const MB_COLORS=['linear-gradient(135deg,#FF4F3B,#E8357A)','linear-gradient(135deg,#FFA500,#FF4F3B)','linear-gradient(135deg,#6C4EE8,#00BCD4)','linear-gradient(135deg,#00BCD4,#7BC820)','linear-gradient(135deg,#7BC820,#00C9A7)','linear-gradient(135deg,#E8357A,#6C4EE8)','linear-gradient(135deg,#00C9A7,#00BCD4)','linear-gradient(135deg,#FFA500,#7BC820)'];
 const MB_LEGACY={J:'P',C:'M'};
-let MB_LIST=[],MB_DRAFT=[],IS_OWNER=false,CAN_MANAGE=false,FAM_NAME='',MB_LINKS={},MB_ME=null,IV={},MB_ADMINS={},MB_OWNER='',MB_REVOKE=[];
+let MB_LIST=[],MB_DRAFT=[],IS_OWNER=false,CAN_MANAGE=false,FAM_NAME='',MB_LINKS={},MB_ME=null,IV={},MB_ADMINS={},MB_OWNER='',MB_REVOKE=[],LINKS_READY=false;
 function uidOf(mid){return Object.keys(MB_LINKS).find(u=>MB_LINKS[u]===mid)||''}
 function mbBadge(mid){const u=uidOf(mid);if(u&&u===MB_OWNER)return ' <span title="Administrateur" style="font-size:10px">👑</span>';if(u&&MB_ADMINS[u])return ' <span title="Gestionnaire des membres" style="font-size:10px">🛡️</span>';return ''}
 const mb$=id=>document.getElementById(id);
@@ -2278,6 +2287,7 @@ const side=mb$('mb-side');
 if(side){let h='<div class="section-label">'+esc(FAM_NAME||'Ma famille')+'</div>';
 MB_LIST.forEach(m=>{const g=MEMBERS[m.id];h+='<div class="member-row"><div class="av" style="background:'+g.grad+'">'+g.init+'</div><div><div class="mname">'+g.name+(MB_ME===m.id?' <span style="font-size:9px;color:var(--lime);font-weight:700">· toi</span>':'')+mbBadge(m.id)+'</div><div class="mrole">'+g.role+'</div></div></div>'});
 if(!MB_LIST.length)h+='<div style="font-size:11px;color:var(--muted);padding:4px 6px;line-height:1.5">Aucun membre pour l’instant.</div>';
+if(LINKS_READY&&!MB_ME)h+='<button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;padding:6px 10px;font-size:11px" onclick="meOpen()">👤 Me créer / C’est moi</button>';
 if(CAN_MANAGE)h+='<button class="btn" style="width:100%;justify-content:center;margin-top:8px;padding:6px 10px;font-size:11px" onclick="mbOpen()">⚙️ Membres &amp; invitations</button>';
 if(IS_OWNER)h+='<button class="btn" style="width:100%;justify-content:center;margin-top:6px;padding:6px 10px;font-size:11px" onclick="rtOpen()">🔐 Droits d’accès</button>';
 side.innerHTML=h}
@@ -2309,9 +2319,21 @@ try{localStorage.setItem(MB_KEY,JSON.stringify(list))}catch(e){mb$('mb-msg').tex
 mbLoad();mbRenderDom();try{renderTasks();updateStats();cRender()}catch(e){console.error(e)}mb$('mb-msg').textContent='';return true}
 async function mbSave(){if(!CAN_MANAGE)return;if(!mbPersist())return;const todo=MB_REVOKE.slice();MB_REVOKE=[];let bad=0;for(const u of todo){try{await fhAdmin.removeAccount(u)}catch(e){bad++;console.error(e)}}
 if(bad){mb$('mb-msg').textContent='Profil retiré, mais l’accès de '+bad+' compte(s) n’a pas pu être supprimé (droits insuffisants ou règles non à jour).';return}mbClose()}
-function mbSetLinks(mp,me){MB_LINKS=mp||{};MB_ME=me||null;mbRenderDom();if(mb$('mb-modal').classList.contains('open'))mbDraftRender();rtRefresh()}
+function mbSetLinks(mp,me){LINKS_READY=true;MB_LINKS=mp||{};MB_ME=me||null;mbRenderDom();if(mb$('mb-modal').classList.contains('open'))mbDraftRender();rtRefresh()}
 function mbSetRoles(owner,adm){MB_OWNER=owner||'';MB_ADMINS=adm||{};mbRenderDom();rtRefresh()}
-function mbReset(){MB_LINKS={};MB_ME=null;MB_ADMINS={};MB_OWNER='';IS_OWNER=false;CAN_MANAGE=false;mbLoad();mbRenderDom()}
+function mbReset(){LINKS_READY=false;MB_LINKS={};MB_ME=null;MB_ADMINS={};MB_OWNER='';IS_OWNER=false;CAN_MANAGE=false;mbLoad();mbRenderDom()}
+function meOpen(){mb$('me-msg').textContent='';mb$('me-name').value='';meRender();mb$('me-modal').classList.add('open')}
+function meClose(){mb$('me-modal').classList.remove('open')}
+function meRender(){const free=MB_LIST.filter(m=>!uidOf(m.id));
+mb$('me-list').innerHTML=free.length?free.map(m=>{const g=MEMBERS[m.id];return '<div class="rt-row"><div class="av" style="background:'+g.grad+';width:34px;height:34px;font-size:14px">'+g.init+'</div><div style="flex:1;min-width:0"><div class="mname" style="font-size:14px">'+g.name+'</div><div class="mrole" style="font-size:11px">'+(g.role||'&nbsp;')+'</div></div><button class="btn" style="padding:6px 10px;font-size:12px" onclick="mePick(\''+m.id+'\')">C’est moi</button></div>'}).join(''):'<div style="color:var(--muted);font-size:12px;margin-bottom:6px">Aucun profil disponible.</div>';
+mb$('me-new').style.display=CAN_MANAGE?'block':'none'}
+async function mePick(id){const box=mb$('me-msg');if(uidOf(id)){box.textContent='Ce profil est déjà relié à un autre compte.';return}
+box.style.color='var(--muted)';box.textContent='Enregistrement…';try{await fhAdmin.linkMe(id);meClose()}catch(e){box.style.color='var(--coral)';box.textContent='Impossible ('+(e.code||e.message)+').'}}
+async function meNew(){if(!CAN_MANAGE)return;const box=mb$('me-msg'),n=mb$('me-name').value.trim();box.style.color='var(--coral)';if(!n){box.textContent='Indique ton prénom.';return}
+if(MB_LIST.length>=12){box.textContent='12 membres au maximum.';return}
+const id='m'+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(36)).join('');
+const list=MB_LIST.concat([{id:id,name:n.slice(0,20),role:mb$('me-role').value.trim().slice(0,24),c:MB_LIST.length%MB_COLORS.length,o:MB_LIST.length}]);
+try{localStorage.setItem(MB_KEY,JSON.stringify(list));mbLoad();mbRenderDom();await fhAdmin.linkMe(id);meClose()}catch(e){box.textContent='Impossible ('+(e.code||e.message)+').'}}
 function rtOpen(){if(!IS_OWNER)return;mb$('rt-msg').textContent='';rtRender();mb$('rt-modal').classList.add('open')}
 function rtClose(){mb$('rt-modal').classList.remove('open')}
 function rtRefresh(){const m=mb$('rt-modal');if(m&&m.classList.contains('open'))rtRender()}
@@ -2449,7 +2471,8 @@ window.fhAdmin={
 async setManager(uid,on){if(!fid||!isOwner||!uid||uid===ownerUid)throw{code:'permission-denied'};await updateDoc(doc(db,'families',fid),{['admins.'+uid]:on?true:deleteField()})},
 async removeAccount(uid){if(!fid||!canManage||!uid||uid===ownerUid||uid===auth.currentUser.uid)throw{code:'permission-denied'};if(admins[uid]&&!isOwner)throw{code:'permission-denied'};
 const upd={['members.'+uid]:deleteField()};if(admins[uid])upd['admins.'+uid]=deleteField();
-await updateDoc(doc(db,'families',fid),upd);try{await deleteDoc(doc(db,'families',fid,'links',uid))}catch(e){console.error(e)}}};
+await updateDoc(doc(db,'families',fid),upd);try{await deleteDoc(doc(db,'families',fid,'links',uid))}catch(e){console.error(e)}},
+async linkMe(mid){if(!fid||!auth.currentUser||!mid)throw{code:'permission-denied'};await setDoc(doc(db,'families',fid,'links',auth.currentUser.uid),{m:mid,t:serverTimestamp()})}};
 let _rv=false;
 async function revoked(){if(_rv)return;_rv=true;unsubs.forEach(x=>x());unsubs=[];fid=null;const u=auth.currentUser;try{if(u)await deleteDoc(doc(db,'users',u.uid))}catch(e){}
 Object.keys(COLS).forEach(k=>localStorage.removeItem(k));if(window.mbReset)mbReset();
