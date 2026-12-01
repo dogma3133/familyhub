@@ -2267,6 +2267,8 @@ function deleteEv(){
 <div id="me-msg" style="font-size:12px;min-height:16px;margin-top:8px;line-height:1.5"></div>
 </div></div>
 <script id="members-js">
+/* Évite de fermer une fenêtre quand on relâche la souris sur le fond après avoir sélectionné du texte dans un champ */
+(function(){let dn=null;document.addEventListener('mousedown',e=>{dn=e.target},true);document.addEventListener('click',e=>{const o=e.target;if(o&&o.classList&&o.classList.contains('modal-overlay')&&dn!==o){e.stopImmediatePropagation();e.stopPropagation()}},true)})();
 const MB_KEY='fh_members_v1';
 const MB_COLORS=['linear-gradient(135deg,#FF4F3B,#E8357A)','linear-gradient(135deg,#FFA500,#FF4F3B)','linear-gradient(135deg,#6C4EE8,#00BCD4)','linear-gradient(135deg,#00BCD4,#7BC820)','linear-gradient(135deg,#7BC820,#00C9A7)','linear-gradient(135deg,#E8357A,#6C4EE8)','linear-gradient(135deg,#00C9A7,#00BCD4)','linear-gradient(135deg,#FFA500,#7BC820)'];
 const MB_LEGACY={J:'P',C:'M'};
