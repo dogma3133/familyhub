@@ -855,7 +855,7 @@ function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'
 function parseD(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
 function isOverdueT(t){if(!t||t.status==='done'||!t.due)return false;const d=parseD(t.due);if(!d)return false;const td=new Date();td.setHours(0,0,0,0);return d<td}
 const REC_LABEL={daily:'Tous les jours',weekly:'Chaque semaine',biweekly:'Toutes les 2 semaines',monthly:'Chaque mois',yearly:'Chaque année'};
-function badgesHtml(t){let h='';if(t.rec)h+='<span class="k-bdg" title="'+esc(REC_LABEL[t.rec]||'Répétée')+'">🔁</span>';if(t.priv)h+='<span class="k-bdg" title="Tâche privée : visible par toi seul">🔒</span>';const n=(t.comments||[]).length;if(n)h+='<span class="k-bdg" title="Commentaires">💬 '+n+'</span>';return h}
+function badgesHtml(t){let h='';if(t.rec)h+='<span class="k-bdg" title="'+esc(REC_LABEL[t.rec]||'Répétée')+'">🔁</span>';if(t.priv)h+='<span class="k-bdg" title="Tâche privée : visible par toi seul">🔒</span>';const n=(t.comments||[]).length;if(n)h+='<span class="k-bdg k-bdg-cm" title="'+n+' commentaire'+(n>1?'s':'')+'">💬 '+n+'</span>';return h}
 let _lastId=0;function newId(){let i=Date.now();if(i<=_lastId)i=_lastId+1;_lastId=i;return i}
 function avsHtml(t){const ms=Array.isArray(t.members)?t.members:[];const ok=ms.filter(m=>m&&MEMBERS[m]);let h=ok.map(m=>'<div class="k-av" style="background:'+MEMBERS[m].grad+'">'+MEMBERS[m].init+'</div>').join('');if(ms.length&&!ok.length)h='<div class="k-av" title="Membre retiré de la famille" style="background:var(--card3);color:var(--muted);border:1px dashed var(--border2)">?</div>';return h}
 const SK='fh_tasks_v2';
@@ -2488,6 +2488,9 @@ mbLoad();mbRenderDom();
 .tm-ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.tm-ch span{font-size:10px;font-weight:700;color:var(--text2);background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:2px 7px;cursor:pointer;user-select:none}.tm-ch span:hover{background:var(--violet);color:#fff;border-color:transparent}
 .k-col.drag-over{outline:2px dashed var(--violet);outline-offset:-3px;background:rgba(108,78,232,.06)}
 .k-card.dragging{opacity:.45}
+.k-bdg-cm{background:linear-gradient(135deg,#FF4F3B,#E8357A)!important;color:#fff!important;font-size:11px!important;font-weight:800!important;padding:2px 8px!important;border-radius:12px!important;box-shadow:0 0 0 2px rgba(255,79,59,.22),0 3px 10px rgba(232,53,122,.45);animation:cmGlow 2.2s ease-in-out infinite}
+@keyframes cmGlow{0%,100%{box-shadow:0 0 0 2px rgba(255,79,59,.22),0 3px 10px rgba(232,53,122,.4)}50%{box-shadow:0 0 0 4px rgba(255,79,59,.12),0 3px 14px rgba(232,53,122,.7)}}
+@media(prefers-reduced-motion:reduce){.k-bdg-cm{animation:none}}
 .k-bdg{font-size:10px;font-weight:700;color:var(--text2);background:var(--card3);border-radius:8px;padding:1px 5px;white-space:nowrap}
 .cm-it{display:flex;gap:8px;margin-bottom:8px}.cm-b{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:6px 9px}
 .cm-h{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center}.cm-h b{color:var(--text2)}.cm-h a{margin-left:auto;color:var(--muted);text-decoration:none;cursor:pointer}
