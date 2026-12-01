@@ -335,6 +335,8 @@ Partage de la charge mentale 🧠
       <span>🗓 Jours fériés</span>
       <button class="btn" style="padding:5px 10px" onclick="closeFeriesModal()">✕</button>
     </div>
+    <button class="btn btn-primary" id="ferie-auto" onclick="addFeriesYear()" style="width:100%;margin-bottom:6px"></button>
+    <div id="feries-msg" style="font-size:12px;min-height:16px;margin-bottom:10px;color:var(--lime);line-height:1.5"></div>
     <div id="feries-list" style="margin-bottom:14px"></div>
     <div style="border-top:1px solid var(--border);padding-top:12px">
       <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px">Ajouter un jour férié</div>
@@ -2103,7 +2105,15 @@ function cRenderUpcoming(){
 }
 function upFilterCat(cat){upCatFilter=cat;cRenderUpcoming();}
 function upFilterMbr(k){upMbrFilter=upMbrFilter===k?null:k;cRenderUpcoming();}
+function cEaster(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
+function cFeriesFor(y){const e=cEaster(y),add=n=>{const x=new Date(e);x.setDate(x.getDate()+n);return ymd(x)},o={};
+o[y+'-01-01']="Jour de l'An";o[add(1)]='Lundi de Pâques';o[y+'-05-01']='Fête du Travail';o[y+'-05-08']='Victoire 1945';o[add(39)]='Ascension';o[add(50)]='Lundi de Pentecôte';o[y+'-07-14']='Fête Nationale';o[y+'-08-15']='Assomption';o[y+'-11-01']='Toussaint';o[y+'-11-11']='Armistice';o[y+'-12-25']='Noël';return o}
+function addFeriesYear(){const y=new Date().getFullYear(),all=cFeriesFor(y);let n=0;for(const ds in all)if(!(ds in cFeries)){cFeries[ds]=all[ds];n++}
+if(n)cSaveFeries();cRender();openFeriesModal();
+document.getElementById('feries-msg').textContent=n?'✓ '+n+' jour'+(n>1?'s':'')+' férié'+(n>1?'s':'')+' '+y+' ajouté'+(n>1?'s':'')+'.':'✓ Les jours fériés '+y+' sont déjà tous présents.'}
 function openFeriesModal(){
+  document.getElementById('ferie-auto').textContent='🇫🇷 Ajouter les jours fériés de l’année en cours ('+new Date().getFullYear()+')';
+  document.getElementById('feries-msg').textContent='';
   const list=Object.entries(cFeries).sort((a,b)=>a[0].localeCompare(b[0])).map(([ds,name])=>{const d=new Date(ds+'T12:00:00'),lbl=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});return`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="flex:1;font-size:12px;color:var(--text)"><b>${lbl}</b> — ${name}</span><button onclick="deleteFerie('${ds}')" style="font-size:11px;color:var(--coral);background:none;border:none;cursor:pointer;font-weight:700">✕</button></div>`;}).join('');
   document.getElementById('feries-list').innerHTML=list||'<div style="color:var(--muted);font-size:12px;padding:10px 0">Aucun jour férié</div>';
   document.getElementById('feries-modal').classList.add('open');
