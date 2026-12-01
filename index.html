@@ -2217,7 +2217,7 @@ function deleteEv(){
 <div class="modal-overlay" id="mb-modal" onclick="if(event.target===this)mbClose()">
 <div class="modal" style="width:460px;max-width:95vw;max-height:90vh;overflow-y:auto">
 <div class="modal-title" style="display:flex;align-items:center;justify-content:space-between"><span>⚙️ Membres de la famille</span><button class="btn" style="padding:5px 10px" onclick="mbClose()">✕</button></div>
-<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:14px">Ces profils sont ceux auxquels on attribue les tâches et les rendez-vous. Pour chaque proche qui a son propre téléphone, clique sur « ✉️ Inviter » : son compte sera relié à son profil. Seul l’administrateur peut modifier cette liste.</div>
+<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:14px">Ces profils sont ceux auxquels on attribue les tâches et les rendez-vous. Pour chaque proche qui a son propre téléphone, clique sur « ✉️ Inviter » : son compte sera relié à son profil. Seuls l’administrateur et les gestionnaires qu’il a désignés peuvent modifier cette liste.</div>
 <div id="mb-list"></div>
 <button class="btn" style="width:100%;justify-content:center" onclick="mbAdd()">＋ Ajouter un membre</button>
 <div id="mb-msg" style="font-size:12px;color:var(--coral);min-height:16px;margin-top:10px"></div>
@@ -2238,11 +2238,32 @@ function deleteEv(){
 <div id="iv-msg" style="font-size:12px;color:var(--coral);min-height:16px;margin-top:8px"></div>
 <div class="modal-footer"><button class="btn" onclick="ivClose()">Fermer</button></div>
 </div></div>
+<style>
+.rt-row{display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:8px;background:var(--bg2);border:1px solid var(--border);border-radius:14px}
+.rt-sw{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;font-weight:700;color:var(--text2)}
+.rt-sw input{display:none}
+.rt-knob{width:38px;height:22px;border-radius:20px;background:var(--bg3);border:1px solid var(--border2);position:relative;transition:background .2s;flex-shrink:0}
+.rt-knob::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.rt-sw input:checked + .rt-knob{background:linear-gradient(135deg,var(--coral),var(--violet));border-color:transparent}
+.rt-sw input:checked + .rt-knob::after{transform:translateX(16px)}
+.rt-tag{font-size:11px;font-weight:700;color:var(--amber);white-space:nowrap}
+.rt-none{font-size:11px;color:var(--muted);text-align:right;max-width:120px;line-height:1.3}
+</style>
+<div class="modal-overlay" id="rt-modal" onclick="if(event.target===this)rtClose()" style="z-index:10000">
+<div class="modal" style="width:480px;max-width:95vw;max-height:90vh;overflow-y:auto">
+<div class="modal-title" style="display:flex;align-items:center;justify-content:space-between"><span>🔐 Droits d’accès</span><button class="btn" style="padding:5px 10px" onclick="rtClose()">✕</button></div>
+<div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px">Le droit <b style="color:var(--text2)">Gestionnaire</b> permet à un membre, depuis son propre appareil, d’<b style="color:var(--text2)">ajouter ou retirer des personnes</b>, de <b style="color:var(--text2)">modifier leur prénom, leur rôle et leur couleur</b> et d’<b style="color:var(--text2)">envoyer des invitations</b>. Il ne permet ni de modifier ces droits, ni de retirer l’administrateur ou un autre gestionnaire. Seules les personnes ayant un compte relié peuvent le recevoir.</div>
+<div id="rt-list"></div>
+<div id="rt-msg" style="font-size:12px;min-height:16px;margin-top:8px;line-height:1.5"></div>
+<div class="modal-footer"><button class="btn btn-primary" onclick="rtClose()">Fermer</button></div>
+</div></div>
 <script id="members-js">
 const MB_KEY='fh_members_v1';
 const MB_COLORS=['linear-gradient(135deg,#FF4F3B,#E8357A)','linear-gradient(135deg,#FFA500,#FF4F3B)','linear-gradient(135deg,#6C4EE8,#00BCD4)','linear-gradient(135deg,#00BCD4,#7BC820)','linear-gradient(135deg,#7BC820,#00C9A7)','linear-gradient(135deg,#E8357A,#6C4EE8)','linear-gradient(135deg,#00C9A7,#00BCD4)','linear-gradient(135deg,#FFA500,#7BC820)'];
 const MB_LEGACY={J:'P',C:'M'};
-let MB_LIST=[],MB_DRAFT=[],IS_OWNER=false,FAM_NAME='',MB_LINKS={},MB_ME=null,IV={};
+let MB_LIST=[],MB_DRAFT=[],IS_OWNER=false,CAN_MANAGE=false,FAM_NAME='',MB_LINKS={},MB_ME=null,IV={},MB_ADMINS={},MB_OWNER='',MB_REVOKE=[];
+function uidOf(mid){return Object.keys(MB_LINKS).find(u=>MB_LINKS[u]===mid)||''}
+function mbBadge(mid){const u=uidOf(mid);if(u&&u===MB_OWNER)return ' <span title="Administrateur" style="font-size:10px">👑</span>';if(u&&MB_ADMINS[u])return ' <span title="Gestionnaire des membres" style="font-size:10px">🛡️</span>';return ''}
 const mb$=id=>document.getElementById(id);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function mm(k){return MEMBERS[k]||MEMBERS[MB_LEGACY[k]]||null}
@@ -2255,9 +2276,10 @@ function mbRenderDom(){
 filterMembers=filterMembers.filter(x=>MEMBERS[x]);
 const side=mb$('mb-side');
 if(side){let h='<div class="section-label">'+esc(FAM_NAME||'Ma famille')+'</div>';
-MB_LIST.forEach(m=>{const g=MEMBERS[m.id];h+='<div class="member-row"><div class="av" style="background:'+g.grad+'">'+g.init+'</div><div><div class="mname">'+g.name+(MB_ME===m.id?' <span style="font-size:9px;color:var(--lime);font-weight:700">· toi</span>':'')+'</div><div class="mrole">'+g.role+'</div></div></div>'});
+MB_LIST.forEach(m=>{const g=MEMBERS[m.id];h+='<div class="member-row"><div class="av" style="background:'+g.grad+'">'+g.init+'</div><div><div class="mname">'+g.name+(MB_ME===m.id?' <span style="font-size:9px;color:var(--lime);font-weight:700">· toi</span>':'')+mbBadge(m.id)+'</div><div class="mrole">'+g.role+'</div></div></div>'});
 if(!MB_LIST.length)h+='<div style="font-size:11px;color:var(--muted);padding:4px 6px;line-height:1.5">Aucun membre pour l’instant.</div>';
-if(IS_OWNER)h+='<button class="btn" style="width:100%;justify-content:center;margin-top:8px;padding:6px 10px;font-size:11px" onclick="mbOpen()">⚙️ Membres &amp; invitations</button>';
+if(CAN_MANAGE)h+='<button class="btn" style="width:100%;justify-content:center;margin-top:8px;padding:6px 10px;font-size:11px" onclick="mbOpen()">⚙️ Membres &amp; invitations</button>';
+if(IS_OWNER)h+='<button class="btn" style="width:100%;justify-content:center;margin-top:6px;padding:6px 10px;font-size:11px" onclick="rtOpen()">🔐 Droits d’accès</button>';
 side.innerHTML=h}
 const pills=mb$('mb-pills');
 if(pills)pills.innerHTML=MB_LIST.map(m=>{const g=MEMBERS[m.id],on=filterMembers.includes(m.id);return '<span class="pill member-pill'+(on?' active':'')+'"'+(on?' style="background:'+g.grad+'"':'')+' onclick="toggleMemberFilter(\''+m.id+'\',this)"><span class="pill-av" style="background:'+g.grad+'">'+g.init+'</span> '+g.name+'</span>'}).join('');
@@ -2265,24 +2287,42 @@ const ms=mb$('mb-msel');
 if(ms)ms.innerHTML=MB_LIST.map(m=>{const g=MEMBERS[m.id];return '<div class="ms-btn" data-m="'+m.id+'" style="background:'+g.grad+'" title="'+g.name+'" onclick="toggleMember(this)">'+g.init+'</div>'}).join('');
 const cs=mb$('mb-csel');
 if(cs)cs.innerHTML=MB_LIST.map(m=>{const g=MEMBERS[m.id];return '<div class="ms-btn" data-cm="'+m.id+'" style="background:'+g.grad+'" title="'+g.name+'" onclick="toggleCompletionMember(this)">'+g.init+'</div>'}).join('')}
-function mbSetFamily(name,owner){FAM_NAME=name||'';IS_OWNER=!!owner;
+function mbSetFamily(name,owner,can){FAM_NAME=name||'';IS_OWNER=!!owner;CAN_MANAGE=!!(owner||can);
 const t=mb$('page-title');if(t)t.textContent='Bonjour, famille '+(FAM_NAME||'')+' 👋';
 mbLoad();mbRenderDom();try{renderTasks();updateStats();cRender()}catch(e){console.error(e)}}
-function mbOpen(){if(!IS_OWNER)return;MB_DRAFT=MB_LIST.map(m=>({id:m.id,name:m.name||'',role:m.role||'',c:m.c||0,inv:m.inv||''}));mb$('mb-msg').textContent='';mbDraftRender();mb$('mb-modal').classList.add('open')}
+function mbOpen(){if(!CAN_MANAGE)return;MB_REVOKE=[];MB_DRAFT=MB_LIST.map(m=>({id:m.id,name:m.name||'',role:m.role||'',c:m.c||0,inv:m.inv||''}));mb$('mb-msg').textContent='';mbDraftRender();mb$('mb-modal').classList.add('open')}
 function mbClose(){mb$('mb-modal').classList.remove('open')}
-function mbStat(m){if(Object.values(MB_LINKS).includes(m.id))return '<span class="mb-ok">✓ Compte relié</span>';return '<button class="btn mb-inv" onclick="mbInvite(\''+m.id+'\')">'+(m.inv?'⏳ Invité · renvoyer le lien':'✉️ Inviter')+'</button>'}
+function mbStat(m){const u=uidOf(m.id);if(u){const r=u===MB_OWNER?' · 👑 Administrateur':MB_ADMINS[u]?' · 🛡️ Gestionnaire':'';return '<span class="mb-ok">✓ Compte relié'+r+'</span>'}return '<button class="btn mb-inv" onclick="mbInvite(\''+m.id+'\')">'+(m.inv?'⏳ Invité · renvoyer le lien':'✉️ Inviter')+'</button>'}
 function mbDraftRender(){mb$('mb-list').innerHTML=MB_DRAFT.map((m,i)=>'<div class="mb-row"><div class="av" style="background:'+MB_COLORS[m.c%MB_COLORS.length]+';width:34px;height:34px;font-size:14px">'+mbInit(m.name)+'</div><div style="flex:1;min-width:0"><input class="form-input" maxlength="20" placeholder="Prénom" value="'+esc(m.name)+'" oninput="MB_DRAFT['+i+'].name=this.value"><input class="form-input" style="margin-top:6px" maxlength="24" placeholder="Rôle (ex. Papa, Maman, 12 ans)" value="'+esc(m.role)+'" oninput="MB_DRAFT['+i+'].role=this.value"><div class="mb-sw">'+MB_COLORS.map((g,c)=>'<span class="mb-dot'+(m.c%MB_COLORS.length===c?' on':'')+'" style="background:'+g+'" onclick="MB_DRAFT['+i+'].c='+c+';mbDraftRender()"></span>').join('')+'</div><div class="mb-st">'+mbStat(m)+'</div></div><button class="btn" style="padding:5px 9px;color:var(--coral);border-color:rgba(255,79,59,.3)" title="Retirer" onclick="mbDel('+i+')">🗑</button></div>').join('')}
 function mbAdd(){if(MB_DRAFT.length>=12){mb$('mb-msg').textContent='12 membres au maximum.';return}
 MB_DRAFT.push({id:'m'+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(36)).join(''),name:'',role:'',c:MB_DRAFT.length%MB_COLORS.length,inv:''});mb$('mb-msg').textContent='';mbDraftRender();
 const ins=document.querySelectorAll('#mb-list .mb-row');const last=ins[ins.length-1];if(last){last.scrollIntoView({block:'nearest'});const i=last.querySelector('input');if(i)i.focus()}}
-function mbDel(i){const m=MB_DRAFT[i];if(!m)return;if(confirm('Retirer « '+(m.name||'ce membre')+' » ? Ses tâches et rendez-vous restent, mais sans son avatar.')){if(m.inv&&window.fhInvite)fhInvite.revoke(m.inv);MB_DRAFT.splice(i,1);mbDraftRender()}}
+function mbDel(i){const m=MB_DRAFT[i];if(!m)return;const u=uidOf(m.id),box=mb$('mb-msg');
+if(u&&u===MB_OWNER){box.textContent='L’administrateur de la famille ne peut pas être retiré.';return}
+if(MB_ME&&m.id===MB_ME){box.textContent='Tu ne peux pas retirer ton propre profil.';return}
+if(u&&MB_ADMINS[u]&&!IS_OWNER){box.textContent='Seul l’administrateur peut retirer un gestionnaire.';return}
+const nm='« '+(m.name||'ce membre')+' »';
+if(confirm(u?'Retirer '+nm+' ? Son compte perdra l’accès à la famille. Ses tâches et rendez-vous restent, mais sans son avatar.':'Retirer '+nm+' ? Ses tâches et rendez-vous restent, mais sans son avatar.')){if(m.inv&&window.fhInvite)fhInvite.revoke(m.inv);if(u)MB_REVOKE.push(u);box.textContent='';MB_DRAFT.splice(i,1);mbDraftRender()}}
 function mbPersist(){const list=MB_DRAFT.map((m,i)=>({id:m.id,name:String(m.name).trim().slice(0,20),role:String(m.role).trim().slice(0,24),c:m.c%MB_COLORS.length,o:i,inv:m.inv||undefined}));
 if(list.some(m=>!m.name)){mb$('mb-msg').textContent='Chaque membre doit avoir un prénom.';return false}
 try{localStorage.setItem(MB_KEY,JSON.stringify(list))}catch(e){mb$('mb-msg').textContent='Enregistrement impossible.';return false}
 mbLoad();mbRenderDom();try{renderTasks();updateStats();cRender()}catch(e){console.error(e)}mb$('mb-msg').textContent='';return true}
-function mbSave(){if(!IS_OWNER)return;if(mbPersist())mbClose()}
-function mbSetLinks(mp,me){MB_LINKS=mp||{};MB_ME=me||null;mbRenderDom();if(mb$('mb-modal').classList.contains('open'))mbDraftRender()}
-async function mbInvite(id){if(!IS_OWNER)return;if(!MB_DRAFT.find(x=>x.id===id))return;if(!mbPersist())return;ivOpen(id)}
+async function mbSave(){if(!CAN_MANAGE)return;if(!mbPersist())return;const todo=MB_REVOKE.slice();MB_REVOKE=[];let bad=0;for(const u of todo){try{await fhAdmin.removeAccount(u)}catch(e){bad++;console.error(e)}}
+if(bad){mb$('mb-msg').textContent='Profil retiré, mais l’accès de '+bad+' compte(s) n’a pas pu être supprimé (droits insuffisants ou règles non à jour).';return}mbClose()}
+function mbSetLinks(mp,me){MB_LINKS=mp||{};MB_ME=me||null;mbRenderDom();if(mb$('mb-modal').classList.contains('open'))mbDraftRender();rtRefresh()}
+function mbSetRoles(owner,adm){MB_OWNER=owner||'';MB_ADMINS=adm||{};mbRenderDom();rtRefresh()}
+function mbReset(){MB_LINKS={};MB_ME=null;MB_ADMINS={};MB_OWNER='';IS_OWNER=false;CAN_MANAGE=false;mbLoad();mbRenderDom()}
+function rtOpen(){if(!IS_OWNER)return;mb$('rt-msg').textContent='';rtRender();mb$('rt-modal').classList.add('open')}
+function rtClose(){mb$('rt-modal').classList.remove('open')}
+function rtRefresh(){const m=mb$('rt-modal');if(m&&m.classList.contains('open'))rtRender()}
+function rtRender(){mb$('rt-list').innerHTML=MB_LIST.map(m=>{const g=MEMBERS[m.id],u=uidOf(m.id);let right;
+if(u&&u===MB_OWNER)right='<span class="rt-tag">👑 Administrateur</span>';
+else if(u)right='<label class="rt-sw"><span>Gestionnaire</span><input type="checkbox" data-u="'+esc(u)+'"'+(MB_ADMINS[u]?' checked':'')+' onchange="rtToggle(this)"><span class="rt-knob"></span></label>';
+else right='<span class="rt-none">Pas encore de compte relié</span>';
+return '<div class="rt-row"><div class="av" style="background:'+g.grad+';width:34px;height:34px;font-size:14px">'+g.init+'</div><div style="flex:1;min-width:0"><div class="mname" style="font-size:14px">'+g.name+(MB_ME===m.id?' <span style="font-size:10px;color:var(--lime)">· toi</span>':'')+'</div><div class="mrole" style="font-size:11px">'+(g.role||'&nbsp;')+'</div></div>'+right+'</div>'}).join('')||'<div style="color:var(--muted);font-size:12px">Aucun membre.</div>'}
+async function rtToggle(el){const u=el.dataset.u,want=el.checked,box=mb$('rt-msg');el.disabled=true;box.style.color='var(--muted)';box.textContent='Enregistrement…';
+try{await fhAdmin.setManager(u,want);box.style.color='var(--lime)';box.textContent=want?'Droit accordé : cette personne peut gérer les membres.':'Droit retiré.'}catch(e){el.checked=!want;box.style.color='var(--coral)';box.textContent='Impossible de modifier ce droit ('+(e.code||e.message)+'). Les règles Firestore sont-elles à jour ?'}el.disabled=false}
+async function mbInvite(id){if(!CAN_MANAGE)return;if(!MB_DRAFT.find(x=>x.id===id))return;if(!mbPersist())return;ivOpen(id)}
 async function ivOpen(id){const m=MB_LIST.find(x=>x.id===id);if(!m)return;IV={id:id,name:m.name,url:'',tok:''};
 mb$('iv-title').textContent='Inviter '+m.name;mb$('iv-body').style.opacity='.5';mb$('iv-link').value='Création du lien…';mb$('iv-msg').textContent='';mb$('iv-msg').style.color='var(--coral)';mb$('iv-modal').classList.add('open');
 try{const r=await fhInvite.create(id,m.name,m.inv);IV.url=r.url;IV.tok=r.tok;
@@ -2334,12 +2374,12 @@ mbLoad();mbRenderDom();
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,collection,onSnapshot,writeBatch,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,collection,onSnapshot,writeBatch,deleteDoc,deleteField,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAVJsL_hlbnXQAuPQV7xt5aZd4_Vvs8s-E",authDomain:"familyhub-74737.firebaseapp.com",projectId:"familyhub-74737",storageBucket:"familyhub-74737.firebasestorage.app",messagingSenderId:"834704322259",appId:"1:834704322259:web:2ae315ad8fd9ddd0e2ee26"});
 const auth=getAuth(app);let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
 const COLS={fh_tasks_v2:'tasks',fh_archives_v1:'archives',fh_events_v2:'events',fh_feries:'feries',fh_members_v1:'members'};
 const REFRESH={fh_tasks_v2:()=>{load();renderTasks();updateStats();updateAlerts()},fh_archives_v1:()=>{},fh_events_v2:()=>{cLoad();cRender()},fh_feries:()=>{cFeries=JSON.parse(localStorage.getItem('fh_feries')||'{}');cRender()},fh_members_v1:()=>{mbLoad();mbRenderDom();renderTasks();updateStats();cRender()}};
-let fid=null,famName='',isOwner=false,applying=false,unsubs=[];const last={};
+let fid=null,famName='',isOwner=false,canManage=false,ownerUid='',admins={},applying=false,unsubs=[];const last={};
 const _set=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===localStorage&&COLS[k])push(k,v)};
 const $=id=>document.getElementById(id);
@@ -2357,10 +2397,12 @@ function listen(k){return onSnapshot(collection(db,'families',fid,COLS[k]),s=>{i
 if(k==='fh_feries'){const o={};for(const i in m)o[i]=JSON.parse(m[i]);j=JSON.stringify(o)}else j=JSON.stringify(Object.values(m).map(x=>JSON.parse(x)).sort((a,b)=>((a.o||0)-(b.o||0))||(a.id>b.id?1:a.id<b.id?-1:0)));
 if(j===localStorage.getItem(k))return;applying=true;try{_set.call(localStorage,k,j);REFRESH[k]()}catch(e){console.error(e)}applying=false},e=>console.error(e))}
 function seed(){push('fh_feries',JSON.stringify(cFeries))}
-function start(){unsubs.forEach(u=>u());unsubs=Object.keys(COLS).map(listen);unsubs.push(onSnapshot(collection(db,'families',fid,'links'),s=>{const mp={};s.forEach(d=>{mp[d.id]=d.data().m});const me=auth.currentUser?mp[auth.currentUser.uid]:null;if(window.mbSetLinks)mbSetLinks(mp,me||null)},e=>console.error(e)));$('auth-ov').style.display='none';chip();if(window.mbSetFamily)mbSetFamily(famName,isOwner)}
+function start(){unsubs.forEach(u=>u());unsubs=Object.keys(COLS).map(listen);unsubs.push(onSnapshot(collection(db,'families',fid,'links'),s=>{const mp={};s.forEach(d=>{mp[d.id]=d.data().m});const me=auth.currentUser?mp[auth.currentUser.uid]:null;if(window.mbSetLinks)mbSetLinks(mp,me||null)},e=>console.error(e)));unsubs.push(onSnapshot(doc(db,'families',fid),s=>{if(!s.exists())return;const d=s.data(),uid=auth.currentUser&&auth.currentUser.uid;if(!uid)return;if(!(d.members&&d.members[uid]))return revoked();famName=d.name||famName;ownerUid=d.owner||ownerUid;admins=d.admins||{};isOwner=ownerUid===uid;canManage=isOwner||!!admins[uid];chipLabel();if(window.mbSetFamily){mbSetRoles(ownerUid,admins);mbSetFamily(famName,isOwner,canManage)}},e=>{if(e&&e.code==='permission-denied')revoked();else console.error(e)}));
+$('auth-ov').style.display='none';chip();if(window.mbSetFamily){mbSetRoles(ownerUid,admins);mbSetFamily(famName,isOwner,canManage)}}
+function chipLabel(){const n=$('fam-nm');if(n)n.textContent=famName+(isOwner?' (admin)':canManage?' (gestionnaire)':'')}
 function chip(){let c=$('fam-chip');if(!c){document.querySelector('.theme-wrap').insertAdjacentHTML('afterend','<div id="fam-chip" style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2);line-height:1.7"></div>');c=$('fam-chip')}
 c.innerHTML='<div class="section-label" style="margin-bottom:4px">Synchronisation</div>🟢 <b id="fam-nm"></b><br><a href="#" id="fam-out" style="color:var(--muted)">Se déconnecter</a>';
-$('fam-nm').textContent=famName+(isOwner?' (admin)':'');
+chipLabel();
 $('fam-out').onclick=e=>{e.preventDefault();signOut(auth)}}
 const logoSvg='<svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z" fill="#fff" fill-opacity=".95"/></svg>';
 const head=t=>`<div class="au-logo">${logoSvg}</div><div class="au-title">Family<span>Hub</span></div><div class="au-tag">${t}</div>`;
@@ -2386,9 +2428,9 @@ $('auth-box').innerHTML=head('Bienvenue ! Dernière étape : ta famille')+
 $('f-mail').textContent=u.email||'';
 $('f-out').onclick=e=>{e.preventDefault();signOut(auth)};
 $('f-new').onclick=async()=>{err('');const first=$('f-first').value.trim(),n=$('f-name').value.trim();if(!first)return err('Indique ton prénom.');if(!n)return err('Donne un nom à ta famille.');const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>A[x%A.length]).join('');const mid='m'+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(36)).join('');
-try{await setDoc(doc(db,'families',code),{name:n,owner:u.uid,members:{[u.uid]:true},createdAt:serverTimestamp()});await setDoc(doc(db,'users',u.uid),{familyId:code,email:u.email});fid=code;famName=n;isOwner=true;Object.keys(COLS).forEach(k=>last[k]={});localStorage.setItem('fh_members_v1',JSON.stringify([{id:mid,name:first.slice(0,20),role:'',c:0,o:0}]));await setDoc(doc(db,'families',code,'links',u.uid),{m:mid,t:serverTimestamp()});seed();start()}catch(e){err(msg(e))}};
+try{await setDoc(doc(db,'families',code),{name:n,owner:u.uid,members:{[u.uid]:true},createdAt:serverTimestamp()});await setDoc(doc(db,'users',u.uid),{familyId:code,email:u.email});fid=code;famName=n;isOwner=true;canManage=true;ownerUid=u.uid;admins={};Object.keys(COLS).forEach(k=>last[k]={});localStorage.setItem('fh_members_v1',JSON.stringify([{id:mid,name:first.slice(0,20),role:'',c:0,o:0}]));await setDoc(doc(db,'families',code,'links',u.uid),{m:mid,t:serverTimestamp()});seed();start()}catch(e){err(msg(e))}};
 }
-async function enter(code){fid=code;const f=await getDoc(doc(db,'families',code));const d=f.exists()?f.data():{};famName=d.name||'';const uid=auth.currentUser.uid;let own=d.owner;if(!own){try{await updateDoc(doc(db,'families',code),{owner:uid});own=uid}catch(e){console.error(e)}}isOwner=(own===uid);start()}
+async function enter(code){fid=code;let f;try{f=await getDoc(doc(db,'families',code))}catch(e){if(e&&e.code==='permission-denied')return revoked();throw e}const d=f.exists()?f.data():{};famName=d.name||'';const uid=auth.currentUser.uid;let own=d.owner;if(!own){try{await updateDoc(doc(db,'families',code),{owner:uid});own=uid}catch(e){console.error(e)}}isOwner=(own===uid);ownerUid=own||'';admins=d.admins||{};canManage=isOwner||!!admins[uid];start()}
 async function acceptInvite(u,inv){const ref=doc(db,'families',inv.fid,'invites',inv.tok);let s;try{s=await getDoc(ref)}catch(e){throw{code:'invite-invalid'}}
 if(!s.exists()||s.data().st!=='pending'||(s.data().exp&&Date.now()>s.data().exp))throw{code:'invite-invalid'};
 const mid=s.data().m;
@@ -2398,11 +2440,20 @@ clearInv();
 try{await setDoc(doc(db,'families',inv.fid,'links',u.uid),{m:mid,t:serverTimestamp()});await updateDoc(ref,{st:'used',by:u.uid})}catch(e){console.error(e)}
 await enter(inv.fid)}
 window.fhInvite={
-async create(mid,name,oldTok){if(!fid||!isOwner)throw{code:'permission-denied'};const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const tok=Array.from(crypto.getRandomValues(new Uint8Array(20)),x=>A[x%A.length]).join('');const nm=String(name||'').slice(0,20);
+async create(mid,name,oldTok){if(!fid||!canManage)throw{code:'permission-denied'};const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const tok=Array.from(crypto.getRandomValues(new Uint8Array(20)),x=>A[x%A.length]).join('');const nm=String(name||'').slice(0,20);
 await setDoc(doc(db,'families',fid,'invites',tok),{m:mid,name:nm,st:'pending',by:auth.currentUser.uid,exp:Date.now()+14*864e5,t:serverTimestamp()});
 if(oldTok){try{await deleteDoc(doc(db,'families',fid,'invites',oldTok))}catch(e){}}
 return{tok,url:location.origin+location.pathname.replace(/index\.html$/,'')+'?inv='+fid+'~'+tok+'&n='+encodeURIComponent(nm)}},
-async revoke(tok){if(fid&&isOwner&&tok){try{await deleteDoc(doc(db,'families',fid,'invites',tok))}catch(e){}}}};
+async revoke(tok){if(fid&&canManage&&tok){try{await deleteDoc(doc(db,'families',fid,'invites',tok))}catch(e){}}}};
+window.fhAdmin={
+async setManager(uid,on){if(!fid||!isOwner||!uid||uid===ownerUid)throw{code:'permission-denied'};await updateDoc(doc(db,'families',fid),{['admins.'+uid]:on?true:deleteField()})},
+async removeAccount(uid){if(!fid||!canManage||!uid||uid===ownerUid||uid===auth.currentUser.uid)throw{code:'permission-denied'};if(admins[uid]&&!isOwner)throw{code:'permission-denied'};
+const upd={['members.'+uid]:deleteField()};if(admins[uid])upd['admins.'+uid]=deleteField();
+await updateDoc(doc(db,'families',fid),upd);try{await deleteDoc(doc(db,'families',fid,'links',uid))}catch(e){console.error(e)}}};
+let _rv=false;
+async function revoked(){if(_rv)return;_rv=true;unsubs.forEach(x=>x());unsubs=[];fid=null;const u=auth.currentUser;try{if(u)await deleteDoc(doc(db,'users',u.uid))}catch(e){}
+Object.keys(COLS).forEach(k=>localStorage.removeItem(k));if(window.mbReset)mbReset();
+if(u){familyUI(u);err('Ton accès à cette famille a été retiré par un administrateur.')}else loginUI();_rv=false}
 onAuthStateChanged(auth,async u=>{unsubs.forEach(x=>x());unsubs=[];fid=null;if(!u)return loginUI();$('auth-ov').style.display='flex';$('auth-box').innerHTML=head('Chargement…');
 try{const s=await getDoc(doc(db,'users',u.uid));const inv=pendingInv();
 if(s.exists()&&s.data().familyId){const had=!!inv;if(inv)clearInv();await enter(s.data().familyId);if(had){try{showToast('Ce compte fait déjà partie d’une famille : invitation ignorée.')}catch(e){}}}
