@@ -123,7 +123,7 @@ Vue d'ensemble
 </div>
 <div class="stat-num g-coral" id="dash-events">–</div>
 <div class="stat-label">Événements cette semaine</div>
-<div class="stat-chip" id="dash-events-sub" style="background:rgba(255,79,59,.12);color:var(--coral);display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top">…</div>
+<div id="dash-events-sub" style="display:flex;flex-direction:column;gap:4px;margin-top:7px;align-items:flex-start;min-width:0"></div>
 </div>
 <div class="stat-card sc3" style="cursor:pointer" onclick="scrollToSection('courses')">
 <div class="stat-icon" style="background:rgba(0,188,212,.13)">
@@ -2098,8 +2098,11 @@ function cRenderDash(){
   const first=e=>e.dateStart<td?td:e.dateStart;
   list.sort((a,b)=>first(a).localeCompare(first(b))||(a.timeStart||'').localeCompare(b.timeStart||''));
   n.textContent=list.length;
-  chip.textContent=list.length?list.slice(0,3).map(e=>{const s=e.dateStart;let p='';if(s<=td)p=(!e.allDay&&e.timeStart)?e.timeStart+' ':'';else p=parseD(s).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+' ';return p+e.title}).join(' · '):'Rien de prévu';
-  chip.title=list.map(e=>e.title).join(' · ');
+  const ids=Object.keys(MEMBERS),L='display:flex;align-items:center;gap:6px;max-width:100%;font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;background:rgba(255,79,59,.12);color:var(--coral)';
+  const who=e=>{const ms=(e.members||[]).filter(m=>MEMBERS[m]);if(!ms.length||(ids.length>1&&ms.length===ids.length))return '<span title="Toute la famille" style="flex-shrink:0;font-size:12px">👨‍👩‍👧‍👦</span>';
+    return '<span style="display:flex;flex-shrink:0;padding-left:5px">'+ms.map(m=>'<span class="k-av" title="'+MEMBERS[m].name+'" style="background:'+MEMBERS[m].grad+'">'+MEMBERS[m].init+'</span>').join('')+'</span>'};
+  const lab=e=>{const s=e.dateStart;let p='';if(s<=td)p=(!e.allDay&&e.timeStart)?e.timeStart+' ':'';else p=parseD(s).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+' ';return esc(p+e.title)};
+  chip.innerHTML=list.length?list.slice(0,3).map(e=>'<div style="'+L+'">'+who(e)+'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">'+lab(e)+'</span></div>').join('')+(list.length>3?'<div style="font-size:10px;color:var(--muted);padding-left:6px">+ '+(list.length-3)+' autre'+(list.length>4?'s':'')+'</div>':''):'<div style="'+L+'">Rien de prévu</div>';
 }
 function cRenderAlerts(){
   const bar=document.getElementById('cal-alert'),txt=document.getElementById('cal-alert-txt');if(!bar||!txt)return;
