@@ -855,7 +855,7 @@ function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'
 function parseD(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
 function isOverdueT(t){if(!t||t.status==='done'||!t.due)return false;const d=parseD(t.due);if(!d)return false;const td=new Date();td.setHours(0,0,0,0);return d<td}
 const REC_LABEL={daily:'Tous les jours',weekly:'Chaque semaine',biweekly:'Toutes les 2 semaines',monthly:'Chaque mois',yearly:'Chaque année'};
-function badgesHtml(t){let h='';if(t.rec)h+='<span class="k-bdg" title="'+esc(REC_LABEL[t.rec]||'Répétée')+'">🔁</span>';if(t.priv)h+='<span class="k-bdg" title="Tâche privée : visible par toi seul">🔒</span>';const n=(t.comments||[]).length;if(n)h+='<span class="k-bdg k-bdg-cm" title="'+n+' commentaire'+(n>1?'s':'')+'">💬 '+n+'</span>';return h}
+function badgesHtml(t){let h='';if(t.rec)h+='<span class="k-bdg" title="'+esc(REC_LABEL[t.rec]||'Répétée')+'">🔁</span>';if(t.priv)h+='<span class="k-bdg" title="Tâche privée : visible par toi seul">🔒</span>';const n=(t.comments||[]).length;if(n){const u=window.cmUnread?cmUnread(t):0;h+='<span class="k-bdg k-bdg-cm'+(u?'':' read')+'" title="'+n+' commentaire'+(n>1?'s':'')+(u?' · '+u+' non lu'+(u>1?'s':''):' · tout est lu')+'">💬 '+n+'</span>';}return h}
 let _lastId=0;function newId(){let i=Date.now();if(i<=_lastId)i=_lastId+1;_lastId=i;return i}
 function avsHtml(t){const ms=Array.isArray(t.members)?t.members:[];const ok=ms.filter(m=>m&&MEMBERS[m]);let h=ok.map(m=>'<div class="k-av" style="background:'+MEMBERS[m].grad+'">'+MEMBERS[m].init+'</div>').join('');if(ms.length&&!ok.length)h='<div class="k-av" title="Membre retiré de la famille" style="background:var(--card3);color:var(--muted);border:1px dashed var(--border2)">?</div>';return h}
 const SK='fh_tasks_v2';
@@ -1420,6 +1420,7 @@ document.getElementById('btn-complete-top').classList.replace('hidden','shown');
 document.getElementById('btn-copy-top').classList.replace('hidden','shown');
 document.getElementById('btn-archive-top').classList.replace('hidden','shown');
 document.getElementById('modal-add').classList.add('open');tkSyncAll();
+if(window.cmMarkRead)cmMarkRead(t);
 }
 let _overlayMouseDownOnSelf=false;
 function updateTitleCount(el){
@@ -2409,7 +2410,7 @@ try{localStorage.setItem(MB_KEY,JSON.stringify(list))}catch(e){mb$('mb-msg').tex
 mbLoad();mbRenderDom();try{renderTasks();updateStats();cRender()}catch(e){console.error(e)}mb$('mb-msg').textContent='';return true}
 async function mbSave(){if(!CAN_MANAGE)return;if(!mbPersist())return;const todo=MB_REVOKE.slice();MB_REVOKE=[];let bad=0;for(const u of todo){try{await fhAdmin.removeAccount(u)}catch(e){bad++;console.error(e)}}
 if(bad){mb$('mb-msg').textContent='Profil retiré, mais l’accès de '+bad+' compte(s) n’a pas pu être supprimé (droits insuffisants ou règles non à jour).';return}mbClose()}
-function mbSetLinks(mp,me){LINKS_READY=true;MB_LINKS=mp||{};MB_ME=me||null;mbRenderDom();try{if(window.nfBadge)nfBadge();if(window.nfScan)nfScan();if(window.rmScan)rmScan();if(window.cmRender&&editId)cmRender()}catch(e){}if(mb$('mb-modal').classList.contains('open'))mbDraftRender();rtRefresh()}
+function mbSetLinks(mp,me){LINKS_READY=true;MB_LINKS=mp||{};MB_ME=me||null;mbRenderDom();try{if(window.nfBadge)nfBadge();if(window.cmUnread)renderTasks();if(window.nfScan)nfScan();if(window.rmScan)rmScan();if(window.cmRender&&editId)cmRender()}catch(e){}if(mb$('mb-modal').classList.contains('open'))mbDraftRender();rtRefresh()}
 function mbSetRoles(owner,adm){MB_OWNER=owner||'';MB_ADMINS=adm||{};mbRenderDom();rtRefresh()}
 function mbReset(){LINKS_READY=false;MB_LINKS={};MB_ME=null;MB_ADMINS={};MB_OWNER='';IS_OWNER=false;CAN_MANAGE=false;mbLoad();mbRenderDom()}
 function meOpen(){mb$('me-msg').textContent='';mb$('me-name').value='';meRender();mb$('me-modal').classList.add('open')}
@@ -2489,6 +2490,7 @@ mbLoad();mbRenderDom();
 .k-col.drag-over{outline:2px dashed var(--violet);outline-offset:-3px;background:rgba(108,78,232,.06)}
 .k-card.dragging{opacity:.45}
 .k-bdg-cm{background:linear-gradient(135deg,#FF4F3B,#E8357A)!important;color:#fff!important;font-size:11px!important;font-weight:800!important;padding:2px 8px!important;border-radius:12px!important;box-shadow:0 0 0 2px rgba(255,79,59,.22),0 3px 10px rgba(232,53,122,.45);animation:cmGlow 2.2s ease-in-out infinite}
+.k-bdg-cm.read{background:rgba(0,188,212,.16)!important;color:var(--sky)!important;box-shadow:none!important;animation:none!important;font-weight:700!important}
 @keyframes cmGlow{0%,100%{box-shadow:0 0 0 2px rgba(255,79,59,.22),0 3px 10px rgba(232,53,122,.4)}50%{box-shadow:0 0 0 4px rgba(255,79,59,.12),0 3px 14px rgba(232,53,122,.7)}}
 @media(prefers-reduced-motion:reduce){.k-bdg-cm{animation:none}}
 .k-bdg{font-size:10px;font-weight:700;color:var(--text2);background:var(--card3);border-radius:8px;padding:1px 5px;white-space:nowrap}
@@ -2595,8 +2597,14 @@ if(free)h+='<div class="lb-hint" style="background:var(--card3);border-color:var
 h+='<div style="margin-top:8px;font-size:10px;color:var(--muted)">Pondérée par la priorité ; une tâche partagée est répartie entre ses responsables. Tâches privées exclues.</div>'}
 box.className='lb-box';box.innerHTML=h}
 /* ---------- Commentaires ---------- */
+/* ---------- Commentaires lus / non lus (par appareil) ---------- */
+function crKey(){return 'fh_cr_'+meId()}
+function crInit(){if(!meId())return null;let o=null;try{o=JSON.parse(localStorage.getItem(crKey())||'null')}catch(e){}if(!o||!o.seen){o={since:Date.now(),seen:{}};try{localStorage.setItem(crKey(),JSON.stringify(o))}catch(e){}}return o}
+function cmUnread(x){const me=meId();if(!me)return 0;const o=crInit();if(!o)return 0;const base=Math.max(o.since,o.seen[x.id]||0);return (x.comments||[]).filter(c=>c.by!==me&&c.ts>base).length}
+function cmMarkRead(x){const me=meId();if(!me||!x)return;const o=crInit();if(!o)return;const mx=Math.max(0,...(x.comments||[]).map(c=>c.ts||0));if((o.seen[x.id]||0)<mx){o.seen[x.id]=mx;try{localStorage.setItem(crKey(),JSON.stringify(o))}catch(e){}renderTasks()}}
 function cmRender(){
 const l=document.getElementById('cm-list');if(!l)return;const x=tasks.find(y=>y.id===editId),cs=(x&&x.comments)||[],me=meId();
+const mo=document.getElementById('modal-add');if(x&&mo&&mo.classList.contains('open'))cmMarkRead(x);
 l.innerHTML=cs.length?cs.map(c=>{const m=MEMBERS[c.by],d=new Date(c.ts),w=isNaN(d)?'':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 return '<div class="cm-it"><div class="k-av" style="background:'+(m?m.grad:'var(--card3)')+'">'+(m?m.init:'?')+'</div><div class="cm-b"><div class="cm-h"><b>'+(m?m.name:'Ancien membre')+'</b><span>'+w+'</span>'+(me&&c.by===me?'<a title="Supprimer" onclick="cmDel('+c.id+')">✕</a>':'')+'</div><div class="cm-t">'+esc(c.txt)+'</div></div></div>'}).join(''):'<div class="cm-empty">Aucun commentaire.</div>';l.scrollTop=l.scrollHeight}
 function cmAdd(){
