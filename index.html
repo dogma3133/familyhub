@@ -770,7 +770,7 @@ Supprimer la sélection
 </div>
 <div class="form-group">
 <label class="form-label">🔒 Confidentialité</label>
-<label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);cursor:pointer;padding:10px 0;line-height:1.3"><input type="checkbox" id="t-priv" style="accent-color:var(--violet);width:15px;height:15px;flex-shrink:0"> Tâche privée, visible par moi seul</label>
+<label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);cursor:pointer;padding:10px 0;line-height:1.3"><input type="checkbox" id="t-priv" onchange="tkPrivChange()" style="accent-color:var(--violet);width:15px;height:15px;flex-shrink:0"> Tâche privée, visible par moi seul</label>
 </div>
 </div>
 <div class="form-group">
@@ -1392,7 +1392,7 @@ document.getElementById('t-cat').value=CATS[0]?CATS[0].name:'Maison';
 document.getElementById('t-prio').value='medium';
 document.getElementById('t-status').value=defaultStatus||'todo';
 document.getElementById('t-due').value='';
-document.getElementById('t-rec').value='';document.getElementById('t-priv').checked=false;document.getElementById('cm-wrap').style.display='none';
+document.getElementById('t-rec').value='';document.getElementById('t-priv').checked=false;window._privAuto=false;document.getElementById('cm-wrap').style.display='none';
 document.querySelectorAll('.ms-btn[data-m]').forEach(b=>b.classList.remove('sel'));
 document.getElementById('modal-add').classList.add('open');tkSyncAll();
 updateTitleCount(document.getElementById('t-title'));
@@ -1857,16 +1857,28 @@ if(name)name.classList.toggle('done');
 function tkMbrBtns(){return Array.from(document.querySelectorAll('#mb-msel .ms-btn[data-m]')).filter(b=>b.dataset.m!=='ALL'&&b.dataset.m!=='NONE')}
 function tkSyncAll(){const bs=tkMbrBtns(),all=document.querySelector('#member-sel .ms-all');if(!all)return;const on=bs.length>0&&bs.every(b=>b.classList.contains('sel'));
 all.classList.remove('sel');all.dataset.on=on?'1':'';all.style.background=on?'linear-gradient(135deg,#6C4EE8,#E8357A)':'var(--card3)';all.style.color=on?'#fff':'var(--muted)';all.style.border=on?'2px solid transparent':'1px solid var(--border2)';all.textContent='👨‍👩‍👧‍👦 Toute la famille'}
+function tkPrivChange(){
+if(editId)return;
+const c=document.getElementById('t-priv').checked,me=(typeof MB_ME!=='undefined'&&MB_ME)||'';
+if(!me)return;
+const b=document.querySelector('#mb-msel .ms-btn[data-m="'+me+'"]');
+if(!b)return;
+if(c){if(!tkMbrBtns().some(x=>x.classList.contains('sel'))){b.classList.add('sel');window._privAuto=true;tkSyncAll();}}
+else if(window._privAuto){b.classList.remove('sel');window._privAuto=false;tkSyncAll();}
+}
 function toggleMember(btn){
+window._privAuto=false;
 btn.classList.toggle('sel');
 tkSyncAll();
 }
 function selectAll(){
+window._privAuto=false;
 const bs=tkMbrBtns(),on=bs.length>0&&bs.every(b=>b.classList.contains('sel'));
 bs.forEach(b=>b.classList.toggle('sel',!on));
 tkSyncAll();
 }
 function selectNobody(){
+window._privAuto=false;
 document.querySelectorAll('.ms-btn[data-m]').forEach(b=>b.classList.remove('sel'));
 tkSyncAll();
 }
