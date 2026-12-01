@@ -336,6 +336,7 @@ Partage de la charge mentale 🧠
       <button class="btn" style="padding:5px 10px" onclick="closeFeriesModal()">✕</button>
     </div>
     <button class="btn btn-primary" id="ferie-auto" onclick="addFeriesYear()" style="width:100%;margin-bottom:6px"></button>
+    <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:6px">Les jours fériés français de l’année en cours et de la suivante sont ajoutés automatiquement. Ce bouton sert à les remettre si tu en as supprimé.</div>
     <div id="feries-msg" style="font-size:12px;min-height:16px;margin-bottom:10px;color:var(--lime);line-height:1.5"></div>
     <div id="feries-list" style="margin-bottom:14px"></div>
     <div style="border-top:1px solid var(--border);padding-top:12px">
@@ -2108,13 +2109,16 @@ function upFilterMbr(k){upMbrFilter=upMbrFilter===k?null:k;cRenderUpcoming();}
 function cEaster(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
 function cFeriesFor(y){const e=cEaster(y),add=n=>{const x=new Date(e);x.setDate(x.getDate()+n);return ymd(x)},o={};
 o[y+'-01-01']="Jour de l'An";o[add(1)]='Lundi de Pâques';o[y+'-05-01']='Fête du Travail';o[y+'-05-08']='Victoire 1945';o[add(39)]='Ascension';o[add(50)]='Lundi de Pentecôte';o[y+'-07-14']='Fête Nationale';o[y+'-08-15']='Assomption';o[y+'-11-01']='Toussaint';o[y+'-11-11']='Armistice';o[y+'-12-25']='Noël';return o}
+function cAutoFeries(){const y=new Date().getFullYear();let ch=false;
+[y,y+1].forEach(yr=>{const mk='_auto'+yr;if(cFeries[mk])return;const all=cFeriesFor(yr);for(const ds in all)if(!(ds in cFeries))cFeries[ds]=all[ds];cFeries[mk]=1;ch=true});
+if(ch){cSaveFeries();cRender()}}
 function addFeriesYear(){const y=new Date().getFullYear(),all=cFeriesFor(y);let n=0;for(const ds in all)if(!(ds in cFeries)){cFeries[ds]=all[ds];n++}
 if(n)cSaveFeries();cRender();openFeriesModal();
 document.getElementById('feries-msg').textContent=n?'✓ '+n+' jour'+(n>1?'s':'')+' férié'+(n>1?'s':'')+' '+y+' ajouté'+(n>1?'s':'')+'.':'✓ Les jours fériés '+y+' sont déjà tous présents.'}
 function openFeriesModal(){
   document.getElementById('ferie-auto').textContent='🇫🇷 Ajouter les jours fériés de l’année en cours ('+new Date().getFullYear()+')';
   document.getElementById('feries-msg').textContent='';
-  const list=Object.entries(cFeries).sort((a,b)=>a[0].localeCompare(b[0])).map(([ds,name])=>{const d=new Date(ds+'T12:00:00'),lbl=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});return`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="flex:1;font-size:12px;color:var(--text)"><b>${lbl}</b> — ${name}</span><button onclick="deleteFerie('${ds}')" style="font-size:11px;color:var(--coral);background:none;border:none;cursor:pointer;font-weight:700">✕</button></div>`;}).join('');
+  const list=Object.entries(cFeries).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort((a,b)=>a[0].localeCompare(b[0])).map(([ds,name])=>{const d=new Date(ds+'T12:00:00'),lbl=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});return`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="flex:1;font-size:12px;color:var(--text)"><b>${lbl}</b> — ${name}</span><button onclick="deleteFerie('${ds}')" style="font-size:11px;color:var(--coral);background:none;border:none;cursor:pointer;font-weight:700">✕</button></div>`;}).join('');
   document.getElementById('feries-list').innerHTML=list||'<div style="color:var(--muted);font-size:12px;padding:10px 0">Aucun jour férié</div>';
   document.getElementById('feries-modal').classList.add('open');
 }
@@ -2548,7 +2552,7 @@ for(const i in o)if(!(i in n)){b.delete(doc(db,'families',fid,...cp(k),i));if(++
 last[k]=n;if(c)flush()}
 function listen(k){return onSnapshot(collection(db,'families',fid,...cp(k)),s=>{if(s.metadata.hasPendingWrites)return;const m={};s.forEach(d=>m[d.id]=d.data().d);last[k]=m;let j;
 if(k==='fh_feries'){const o={};for(const i in m)o[i]=JSON.parse(m[i]);j=JSON.stringify(o)}else j=JSON.stringify(Object.values(m).map(x=>JSON.parse(x)).sort((a,b)=>((a.o||0)-(b.o||0))||(a.id>b.id?1:a.id<b.id?-1:0)));
-if(j===localStorage.getItem(k))return;applying=true;try{_set.call(localStorage,k,j);REFRESH[k]()}catch(e){console.error(e)}applying=false},e=>console.error(e))}
+if(k==='fh_feries'&&window.cAutoFeries)setTimeout(cAutoFeries,0);if(j===localStorage.getItem(k))return;applying=true;try{_set.call(localStorage,k,j);REFRESH[k]()}catch(e){console.error(e)}applying=false},e=>console.error(e))}
 function seed(){push('fh_feries',JSON.stringify(cFeries))}
 function start(){unsubs.forEach(u=>u());unsubs=Object.keys(COLS).map(listen);unsubs.push(onSnapshot(collection(db,'families',fid,'links'),s=>{const mp={};s.forEach(d=>{mp[d.id]=d.data().m});const me=auth.currentUser?mp[auth.currentUser.uid]:null;if(window.mbSetLinks)mbSetLinks(mp,me||null)},e=>console.error(e)));unsubs.push(onSnapshot(doc(db,'families',fid),s=>{if(!s.exists())return;const d=s.data(),uid=auth.currentUser&&auth.currentUser.uid;if(!uid)return;if(!(d.members&&d.members[uid]))return revoked();famName=d.name||famName;ownerUid=d.owner||ownerUid;admins=d.admins||{};isOwner=ownerUid===uid;canManage=isOwner||!!admins[uid];chipLabel();if(window.mbSetFamily){mbSetRoles(ownerUid,admins);mbSetFamily(famName,isOwner,canManage)}},e=>{if(e&&e.code==='permission-denied')revoked();else console.error(e)}));
 $('auth-ov').style.display='none';chip();if(window.mbSetFamily){mbSetRoles(ownerUid,admins);mbSetFamily(famName,isOwner,canManage)}}
