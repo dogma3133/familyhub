@@ -150,12 +150,12 @@ Vue d'ensemble
 <div class="section-divider"></div>
 <div id="tasks" style="background:rgba(108,78,232,.04);border-radius:20px;border:1px solid rgba(108,78,232,.1);padding:4px 4px 8px;margin-bottom:4px;">
 <div class="kanban-hd">
-<div>
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0">
 <div class="kanban-title" style="display:flex;align-items:center;gap:8px;">
 <div class="section-dot" style="background:var(--violet);width:8px;height:8px;border-radius:50%;"></div>
 Partage de la charge mentale 🧠
 </div>
-<div class="kanban-sub" id="tasks-sub">Chargement...</div>
+<div class="kanban-sub" id="tasks-sub" style="margin:0">Chargement...</div>
 </div>
 <div style="display:flex;gap:8px;align-items:center;">
 <div class="view-toggle">
@@ -173,20 +173,13 @@ Partage de la charge mentale 🧠
 <button class="btn btn-primary" onclick="openAddTask()">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg> Nouvelle tâche
 </button>
+<button class="btn" id="ct-gear" onclick="ctOpen()" title="Gérer les catégories" style="padding:8px 10px;font-size:15px;line-height:1">⚙️</button>
 </div>
 </div>
 <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px;">
 <div class="filter-pills" id="filter-pills" style="margin-bottom:0;">
-<span style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;align-self:center;padding:0 4px 0 2px;">Catégories :</span>
-<span class="pill cat-pill active" onclick="filterCatBy('all',this)">Toutes</span>
-<span class="pill cat-pill" onclick="filterCatBy('Maison',this)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M3 11L12 4l9 7v9a1 1 0 01-1 1H5a1 1 0 01-1-1V11z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 21V13h6v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Maison</span>
-<span class="pill cat-pill" onclick="filterCatBy('École',this)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M5 18a2 2 0 0 1-2-2V8a7 7 0 1 1 14 0v8a2 2 0 0 1-2 2H5z" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> École</span>
-<span class="pill cat-pill" onclick="filterCatBy('Travaux',this)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Travaux</span>
-<span class="pill cat-pill" onclick="filterCatBy('Santé',this)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M3 12h4l3 8 4-16 3 8h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Santé</span>
-<span class="pill cat-pill" onclick="filterCatBy('Vacances',this)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 5l1.5 5h4.5l-3.5 2.5 1 4L12 14l-3.5 2.5 1-4L6 10h4.5L12 5z" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg> Vacances</span>
-<span class="pill cat-pill" onclick="filterCatBy('Enfants',this)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="3" stroke="currentColor" stroke-width="2"/><path d="M6 21v-2a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Enfants</span>
-<span class="pill cat-pill" onclick="filterCatBy('Professionnel',this)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="14" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Professionnel</span>
-<span class="pill cat-pill" onclick="filterCatBy('Autre',this)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Autre</span>
+<span style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;align-self:center;padding:0 4px 0 2px;">Catégorie :</span>
+<select class="form-select" id="cat-filter" onchange="filterCatBy(this.value)" style="width:auto;min-width:200px;padding:6px 10px;font-size:12px"></select>
 </div>
 <div class="filter-pills" style="margin-bottom:0;">
 <span style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;align-self:center;padding:0 4px 0 2px;">Membres :</span>
@@ -847,16 +840,7 @@ Confirmer
 </div>
 </div>
 <script>let MEMBERS={};
-const CAT_STYLE={
-Maison:{bg:'rgba(123,200,32,.13)',c:'#7BC820'},
-École:{bg:'rgba(0,188,212,.13)',c:'#00BCD4'},
-Travaux:{bg:'rgba(255,165,0,.13)',c:'#FFA500'},
-Santé:{bg:'rgba(0,201,167,.13)',c:'#00C9A7'},
-Vacances:{bg:'rgba(123,200,32,.13)',c:'#00C9A7'},
-Enfants:{bg:'rgba(232,53,122,.13)',c:'#E8357A'},
-Professionnel:{bg:'rgba(255,165,0,.13)',c:'#FF8C00'},
-Autre:{bg:'rgba(108,78,232,.13)',c:'#6C4EE8'},
-};
+let CAT_STYLE={};
 const PRIO_COLOR={low:'#7BC820',medium:'#00BCD4',high:'#FF4F3B'};
 const PRIO_ICON={
 high:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 4l7 8H5l7-8z" fill="#FF4F3B"/><path d="M12 12l7 8H5l7-8z" fill="#FF4F3B" opacity=".35"/></svg>',
@@ -885,6 +869,23 @@ let editId=null;
 let listSort=null;
 let listSortDir=1;
 let listSortClicks={};
+const CAT_KEY='fh_cats_v1';
+const CAT_COLORS=['#7BC820','#00BCD4','#FFA500','#00C9A7','#E8357A','#6C4EE8','#FF4F3B','#FF8C00','#3B82F6','#9CA3AF'];
+const CAT_DEFAULT=[{id:'maison',name:'Maison',col:'#7BC820'},{id:'ecole',name:'École',col:'#00BCD4'},{id:'travaux',name:'Travaux',col:'#FFA500'},{id:'sante',name:'Santé',col:'#00C9A7'},{id:'vacances',name:'Vacances',col:'#3B82F6'},{id:'enfants',name:'Enfants',col:'#E8357A'},{id:'pro',name:'Professionnel',col:'#FF8C00'},{id:'autre',name:'Autre',col:'#6C4EE8'}];
+let CATS=[];
+function hexBg(h){const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+',.13)'}
+function catLoad(){let a=null;try{a=JSON.parse(localStorage.getItem(CAT_KEY)||'null')}catch(e){}
+let l=Array.isArray(a)&&a.length?a.filter(x=>x&&x.id&&x.name).map((x,i)=>({id:String(x.id),name:String(x.name),col:/^#[0-9a-fA-F]{6}$/.test(x.col||'')?x.col:CAT_COLORS[i%CAT_COLORS.length],o:x.o==null?i:x.o})):CAT_DEFAULT.map((x,i)=>({...x,o:i}));
+l.sort((x,y)=>(x.o||0)-(y.o||0));if(!l.some(x=>x.id==='autre'))l.push({id:'autre',name:'Autre',col:'#6C4EE8',o:999});
+CATS=l;CAT_STYLE={};CATS.forEach(c=>CAT_STYLE[c.name]={bg:hexBg(c.col),c:c.col});
+const au=CATS.find(c=>c.id==='autre');CAT_STYLE.Autre=CAT_STYLE.Autre||{bg:hexBg(au.col),c:au.col};
+if(filterCat!=='all'&&!CATS.some(x=>x.name===filterCat))filterCat='all';
+catBuildUI()}
+function catBuildUI(){const f=document.getElementById('cat-filter');
+if(f){f.innerHTML='<option value="all">Toutes les catégories</option>'+CATS.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');f.value=filterCat}
+const s=document.getElementById('t-cat');if(s){const v=s.value;s.innerHTML=CATS.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');if(v&&CATS.some(c=>c.name===v))s.value=v}}
+function catFallback(){const a=CATS.find(c=>c.id==='autre');return a?a.name:'Autre'}
+catLoad();
 const PK='fh_ptasks_v1';
 function save(){
 try{localStorage.setItem(SK,JSON.stringify(tasks.filter(x=>!x.priv)));localStorage.setItem(PK,JSON.stringify(tasks.filter(x=>x.priv)));}catch(e){}
@@ -1315,10 +1316,8 @@ if(status==='done'&&was!=='done'){if(!t.completedAt)t.completedAt=todayStr();rec
 save();renderTasks();
 if(reset&&window.showUndo)showUndo('📅 Échéance remise à zéro : « '+t.title+' » passe en « '+STATUS_LABEL[status]+' ».',()=>{t.status=was;t.due=wasDue;save();renderTasks();});
 }
-function filterCatBy(f,el){
-filterCat=f;
-document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));
-el.classList.add('active');
+function filterCatBy(f){
+filterCat=f||'all';
 renderTasks();
 }
 function selectAllStatuses(){
@@ -1389,7 +1388,7 @@ document.getElementById('btn-archive-top').classList.replace('shown','hidden');
 document.getElementById('modal-title').textContent='Nouvelle tâche';
 document.getElementById('t-title').value='';
 document.getElementById('t-desc').value='';
-document.getElementById('t-cat').value='Maison';
+document.getElementById('t-cat').value=CATS[0]?CATS[0].name:'Maison';
 document.getElementById('t-prio').value='medium';
 document.getElementById('t-status').value=defaultStatus||'todo';
 document.getElementById('t-due').value='';
@@ -1410,7 +1409,7 @@ document.getElementById('t-title').value=t.title;
 document.getElementById('t-desc').value=t.desc||'';
 updateTitleCount(document.getElementById('t-title'));
 updateDescCount(document.getElementById('t-desc'));
-document.getElementById('t-cat').value=t.cat;
+document.getElementById('t-cat').value=t.cat;if(document.getElementById('t-cat').value!==t.cat)document.getElementById('t-cat').value=catFallback();
 document.getElementById('t-prio').value=t.prio;
 document.getElementById('t-status').value=t.status;
 document.getElementById('t-due').value=t.due||'';
@@ -1665,7 +1664,7 @@ closeCompletionPanel();
 document.getElementById('modal-title').textContent='Nouvelle tâche (copie)';
 document.getElementById('t-title').value=titleCopy;
 document.getElementById('t-desc').value=descCopy;
-document.getElementById('t-cat').value=t.cat||'Maison';
+document.getElementById('t-cat').value=t.cat||(CATS[0]?CATS[0].name:'Maison');
 document.getElementById('t-prio').value=t.prio||'medium';
 document.getElementById('t-status').value='todo';
 document.getElementById('t-due').value='';
@@ -2497,7 +2496,42 @@ mbLoad();mbRenderDom();
 <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px">Tu es prévenu quand quelqu’un t’assigne une tâche, commente une tâche qui t’est assignée, ou quand le rappel d’un événement qui te concerne arrive. Cela fonctionne dès que l’application est ouverte.</div>
 <div class="modal-footer"><button class="btn" onclick="nfPerm()">Alertes du navigateur</button><button class="btn" onclick="nfRead()">Tout marquer comme lu</button><button class="btn btn-primary" onclick="nfClose()">Fermer</button></div>
 </div></div>
+<div class="modal-overlay" id="ct-modal" onclick="if(event.target===this)ctClose()" style="z-index:10000">
+<div class="modal" style="width:480px;max-width:95vw;max-height:90vh;overflow-y:auto">
+<div class="modal-title" style="display:flex;align-items:center;justify-content:space-between"><span>⚙️ Catégories des tâches</span><button class="btn" style="padding:5px 10px" onclick="ctClose()">✕</button></div>
+<div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px">Ajoute, renomme, recolore ou supprime les catégories. Elles sont partagées avec toute la famille. Une catégorie supprimée renvoie ses tâches dans la catégorie de repli (<b id="ct-fb" style="color:var(--text2)">Autre</b>).</div>
+<div id="ct-list"></div>
+<button class="btn" onclick="ctAdd()" style="width:100%;justify-content:center;margin-top:4px">+ Ajouter une catégorie</button>
+<div id="ct-msg" style="font-size:12px;min-height:16px;margin-top:8px;color:var(--coral);line-height:1.5"></div>
+<div class="modal-footer"><button class="btn" onclick="ctClose()">Annuler</button><button class="btn btn-primary" onclick="ctSave()">Enregistrer</button></div>
+</div></div>
 <script id="extras-js">
+/* ---------- Gestion des catégories ---------- */
+let CT=[];
+function ctOpen(){CT=CATS.map(c=>({id:c.id,name:c.name,col:c.col,orig:c.name}));document.getElementById('ct-msg').textContent='';ctRender();document.getElementById('ct-modal').classList.add('open')}
+function ctClose(){document.getElementById('ct-modal').classList.remove('open')}
+function ctUse(n){return tasks.filter(x=>x.cat===n).length+getArchives().filter(x=>x.cat===n).length}
+function ctRender(){const fb=CT.find(c=>c.id==='autre');document.getElementById('ct-fb').textContent=fb&&fb.name.trim()?fb.name:'Autre';
+document.getElementById('ct-list').innerHTML=CT.map((c,i)=>'<div class="rt-row" style="flex-wrap:wrap"><span style="width:14px;height:14px;border-radius:50%;background:'+c.col+';flex-shrink:0"></span><input class="form-input" style="flex:1;min-width:120px" maxlength="20" placeholder="Nom de la catégorie" value="'+esc(c.name)+'" oninput="CT['+i+'].name=this.value;if(CT['+i+'].id===\'autre\')document.getElementById(\'ct-fb\').textContent=this.value.trim()||\'Autre\'">'
++(c.id==='autre'?'<span class="rt-none" title="Catégorie de repli : ne peut pas être supprimée">repli</span>':'<button class="btn" style="padding:5px 9px;color:var(--coral)" title="Supprimer" onclick="ctDel('+i+')">🗑</button>')
++'<div style="display:flex;gap:5px;flex-wrap:wrap;width:100%;padding-left:24px">'+CAT_COLORS.map(h=>'<span onclick="CT['+i+'].col=\''+h+'\';ctRender()" style="width:18px;height:18px;border-radius:50%;background:'+h+';cursor:pointer;border:2px solid '+(c.col===h?'var(--text)':'transparent')+'"></span>').join('')+'</div></div>').join('')}
+function ctAdd(){if(CT.length>=20){document.getElementById('ct-msg').textContent='20 catégories au maximum.';return}
+CT.splice(CT.length-1<0?0:CT.findIndex(c=>c.id==='autre'),0,{id:'c'+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(36)).join(''),name:'',col:CAT_COLORS[CT.length%CAT_COLORS.length],orig:null});
+document.getElementById('ct-msg').textContent='';ctRender();const ins=document.querySelectorAll('#ct-list input');const k=ins[Math.max(0,ins.length-2)];if(k){k.scrollIntoView({block:'nearest'});k.focus()}}
+function ctDel(i){const c=CT[i];if(!c||c.id==='autre')return;const n=c.orig?ctUse(c.orig):0;
+if(n&&!confirm('Supprimer « '+(c.name||c.orig)+' » ? '+n+' tâche'+(n>1?'s':'')+' (y compris archivées) passer'+(n>1?'ont':'a')+' dans « '+catFallback()+' ».'))return;CT.splice(i,1);ctRender()}
+function ctSave(){const box=document.getElementById('ct-msg');const names=CT.map(c=>c.name.trim());
+if(names.some(n=>!n)){box.textContent='Chaque catégorie doit avoir un nom.';return}
+const low=names.map(n=>n.toLowerCase());if(new Set(low).size!==low.length){box.textContent='Deux catégories portent le même nom.';return}
+const newList=CT.map((c,i)=>({id:c.id,name:names[i],col:c.col,o:i}));
+const ren={},gone=new Set(CATS.map(c=>c.name));
+CT.forEach((c,i)=>{if(c.orig){gone.delete(c.orig);if(c.orig!==names[i])ren[c.orig]=names[i]}});
+const fb=newList.find(c=>c.id==='autre').name,fix=x=>{if(ren[x.cat]!=null){x.cat=ren[x.cat];return true}if(gone.has(x.cat)){x.cat=fb;return true}return false};
+localStorage.setItem(CAT_KEY,JSON.stringify(newList));catLoad();
+let ch=0;tasks.forEach(x=>{if(fix(x))ch++});if(ch)save();
+const ar=getArchives();let ca=0;ar.forEach(x=>{if(fix(x))ca++});if(ca)saveArchives(ar);
+renderTasks();ctClose();showToast('✓ Catégories enregistrées'+(ch+ca?' ('+(ch+ca)+' tâche'+(ch+ca>1?'s':'')+' mise'+(ch+ca>1?'s':'')+' à jour)':'')+'.')}
+
 function showUndo(msg,fn){let el=document.getElementById('fh-undo');
 if(!el){el=document.createElement('div');el.id='fh-undo';el.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:20000;background:var(--card);color:var(--text);border:1px solid var(--border2);border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px;display:flex;gap:12px;align-items:center;max-width:92vw';document.body.appendChild(el)}
 el.innerHTML='<span></span><button class="btn" style="padding:4px 10px;font-size:12px;flex-shrink:0">Annuler</button>';el.firstChild.textContent=msg;el.style.display='flex';
@@ -2607,9 +2641,9 @@ import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmai
 import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,collection,onSnapshot,writeBatch,deleteDoc,deleteField,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAVJsL_hlbnXQAuPQV7xt5aZd4_Vvs8s-E",authDomain:"familyhub-74737.firebaseapp.com",projectId:"familyhub-74737",storageBucket:"familyhub-74737.firebasestorage.app",messagingSenderId:"834704322259",appId:"1:834704322259:web:2ae315ad8fd9ddd0e2ee26"});
 const auth=getAuth(app);let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
-const COLS={fh_tasks_v2:'tasks',fh_archives_v1:'archives',fh_events_v2:'events',fh_feries:'feries',fh_members_v1:'members',fh_ptasks_v1:'priv/@/tasks',fh_parch_v1:'priv/@/archives'};
+const COLS={fh_tasks_v2:'tasks',fh_archives_v1:'archives',fh_events_v2:'events',fh_feries:'feries',fh_members_v1:'members',fh_ptasks_v1:'priv/@/tasks',fh_parch_v1:'priv/@/archives',fh_cats_v1:'cats'};
 const cp=k=>COLS[k].replace('@',auth.currentUser?auth.currentUser.uid:'_').split('/');
-const REFRESH={fh_tasks_v2:()=>{load();renderTasks();updateStats();updateAlerts()},fh_archives_v1:()=>{},fh_ptasks_v1:()=>{load();renderTasks();updateStats();updateAlerts()},fh_parch_v1:()=>{},fh_events_v2:()=>{cLoad();cRender()},fh_feries:()=>{cFeries=JSON.parse(localStorage.getItem('fh_feries')||'{}');cRender()},fh_members_v1:()=>{mbLoad();mbRenderDom();renderTasks();updateStats();cRender()}};
+const REFRESH={fh_tasks_v2:()=>{load();renderTasks();updateStats();updateAlerts()},fh_archives_v1:()=>{},fh_ptasks_v1:()=>{load();renderTasks();updateStats();updateAlerts()},fh_parch_v1:()=>{},fh_cats_v1:()=>{catLoad();renderTasks()},fh_events_v2:()=>{cLoad();cRender()},fh_feries:()=>{cFeries=JSON.parse(localStorage.getItem('fh_feries')||'{}');cRender()},fh_members_v1:()=>{mbLoad();mbRenderDom();renderTasks();updateStats();cRender()}};
 let fid=null,famName='',isOwner=false,canManage=false,ownerUid='',admins={},applying=false,unsubs=[];const last={};
 const _set=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===localStorage&&COLS[k])push(k,v)};
