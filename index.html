@@ -85,9 +85,9 @@ Paramètres
 <div class="page-sub" id="today-date">Chargement...</div>
 </div>
 <div class="top-btns">
-<button class="btn">
+<button class="btn" onclick="nfOpen()" title="Notifications et rappels" style="position:relative">
 <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3V11a7 7 0 0 1 4-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 17v1a3 3 0 0 0 6 0v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Alertes
-</button>
+<span class="nf-b" style="display:none;position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;border-radius:9px;background:var(--coral);color:#fff;font-size:10px;font-weight:800;align-items:center;justify-content:center;padding:0 4px"></span></button>
 <button class="btn btn-primary" onclick="openAddTask()">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg> Ajouter
 </button>
@@ -166,7 +166,7 @@ Partage de la charge mentale 🧠
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 6h11M9 12h11M9 18h11M5 6v.01M5 12v.01M5 18v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 </button>
 </div>
-<button class="btn" id="nf-btn" onclick="nfOpen()" title="Notifications" style="position:relative">🔔<span id="nf-badge" style="display:none;position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;border-radius:9px;background:var(--coral);color:#fff;font-size:10px;font-weight:800;align-items:center;justify-content:center;padding:0 4px"></span></button>
+<button class="btn" id="nf-btn" onclick="nfOpen()" title="Notifications" style="position:relative">🔔<span id="nf-badge" class="nf-b" style="display:none;position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;border-radius:9px;background:var(--coral);color:#fff;font-size:10px;font-weight:800;align-items:center;justify-content:center;padding:0 4px"></span></button>
 <button class="btn btn-archives" onclick="openArchivesModal()">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Archives
 </button>
@@ -411,7 +411,7 @@ Partage de la charge mentale 🧠
       <div class="form-group"><label class="form-label">Concerne</label><div style="display:flex;gap:6px;flex-wrap:wrap" id="ev-members"></div></div>
       <div class="form-group">
         <label class="form-label">Rappel</label>
-        <select class="form-input" id="ev-reminder"><option value="">Aucun rappel</option><option value="0">Le jour même</option><option value="1">1 jour avant</option><option value="2">2 jours avant</option><option value="7">1 semaine avant</option></select>
+        <select class="form-input" id="ev-reminder"><option value="">Aucun rappel</option><option value="m30">30 min avant</option><option value="m60">1 heure avant</option><option value="m120">2 heures avant</option><option value="0">Le matin même (8 h)</option><option value="1">1 jour avant (8 h)</option><option value="2">2 jours avant (8 h)</option><option value="7">1 semaine avant (8 h)</option></select>
       </div>
       <div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="ev-notes" maxlength="300" placeholder="Infos supplémentaires..." rows="2"></textarea></div>
     </div>
@@ -2079,14 +2079,16 @@ function cRenderLegend(){
 }
 function cRenderAlerts(){
   const bar=document.getElementById('cal-alert'),txt=document.getElementById('cal-alert-txt');if(!bar||!txt)return;
-  const td=cDs(new Date()),tom=cDs(new Date(Date.now()+86400000));
-  const urg=cEvents.filter(e=>e.dateStart===td||e.dateStart===tom||(e.reminder!=null&&cDs(new Date(new Date(e.dateStart+'T12:00:00').getTime()-e.reminder*86400000))<=td&&e.dateStart>=td));
-  if(!urg.length){bar.style.display='none';return;}
+  const td=cDs(new Date()),tdD=parseD(td),items=[];
+  cEvents.forEach(e=>{if(window.rmMine&&!rmMine(e))return;const sd=e.dateStart,ed=e.dateEnd&&e.dateEnd.length===10?e.dateEnd:sd;if(!sd||ed<td)return;
+    const dd=Math.round((parseD(sd)-tdD)/864e5);let show=dd<=1;if(!show&&e.reminder!=null&&dd<=e.reminder)show=true;
+    if(show)items.push({e,dd:Math.max(dd,0),on:dd<0,k:(e.timeStart||'00:00')})});
+  if(!items.length){bar.style.display='none';return;}
+  items.sort((a,b)=>a.dd-b.dd||a.k.localeCompare(b.k));
+  const lab=x=>(x.on?'En cours':x.dd===0?"Aujourd'hui":x.dd===1?'Demain':'Dans '+x.dd+' j')+' : '+esc(x.e.title)+(!x.e.allDay&&x.e.timeStart&&x.dd===0&&!x.on?' ('+esc(x.e.timeStart)+')':'');
   bar.style.display='flex';
-  const te=urg.filter(e=>e.dateStart===td),tm=urg.filter(e=>e.dateStart===tom),pts=[];
-  if(te.length)pts.push(te.length+' événement'+(te.length>1?'s':'')+' aujourd\'hui');
-  if(tm.length)pts.push(tm.length+' demain');
-  txt.textContent='🗓 '+pts.join(' · ');
+  txt.innerHTML='🗓 '+items.slice(0,4).map(lab).join(' · ')+(items.length>4?' · +'+(items.length-4)+' autre'+(items.length>5?'s':''):'');
+  try{if(window.rmScan)rmScan()}catch(err){console.error(err)}
 }
 function cRenderUpcoming(){
   const uf=document.getElementById('up-filters');
@@ -2229,7 +2231,7 @@ function openEvEdit(id){
   buildTimeSelect('ev-ts', e.timeStart||'08:00');
   buildTimeSelect('ev-te', e.timeEnd||'09:00');
   document.getElementById('ev-loc').value=e.location||'';document.getElementById('ev-notes').value=e.notes||'';
-  document.getElementById('ev-reminder').value=e.reminder!=null?e.reminder:'';
+  document.getElementById('ev-reminder').value=e.remMin!=null?'m'+e.remMin:(e.reminder!=null?String(e.reminder):'');
   evToggleAllDay();cRenderMemberBtns(e.members||[]);document.getElementById('ev-modal').classList.add('open');
 }
 function closeEvModal(){document.getElementById('ev-modal').classList.remove('open');cEditId=null;}
@@ -2237,7 +2239,7 @@ function saveEv(){
   const title=document.getElementById('ev-title').value.trim();if(!title){alert('Le titre est obligatoire.');return;}
   const ds=document.getElementById('ev-ds').value;if(!ds){alert('La date de début est obligatoire.');return;}
   const allDay=document.getElementById('ev-allday').checked;
-  const ev={id:cEditId||Date.now(),title,cat:document.getElementById('ev-cat').value,allDay,dateStart:ds,dateEnd:document.getElementById('ev-de').value||ds,timeStart:allDay?'':document.getElementById('ev-ts').value,timeEnd:allDay?'':document.getElementById('ev-te').value,location:document.getElementById('ev-loc').value,notes:document.getElementById('ev-notes').value,reminder:document.getElementById('ev-reminder').value!==''?parseInt(document.getElementById('ev-reminder').value):undefined,members:evGetMbrs()};
+  const ev={id:cEditId||Date.now(),title,cat:document.getElementById('ev-cat').value,allDay,dateStart:ds,dateEnd:document.getElementById('ev-de').value||ds,timeStart:allDay?'':document.getElementById('ev-ts').value,timeEnd:allDay?'':document.getElementById('ev-te').value,location:document.getElementById('ev-loc').value,notes:document.getElementById('ev-notes').value,reminder:(()=>{const v=document.getElementById('ev-reminder').value;return v!==''&&v[0]!=='m'?parseInt(v):undefined})(),remMin:(()=>{const v=document.getElementById('ev-reminder').value;return v&&v[0]==='m'?parseInt(v.slice(1)):undefined})(),members:evGetMbrs()};
   cLoad();if(cEditId)cEvents=cEvents.map(e=>e.id===cEditId?ev:e);else cEvents.push(ev);
   cSave();closeEvModal();cRender();
 }
@@ -2361,7 +2363,7 @@ try{localStorage.setItem(MB_KEY,JSON.stringify(list))}catch(e){mb$('mb-msg').tex
 mbLoad();mbRenderDom();try{renderTasks();updateStats();cRender()}catch(e){console.error(e)}mb$('mb-msg').textContent='';return true}
 async function mbSave(){if(!CAN_MANAGE)return;if(!mbPersist())return;const todo=MB_REVOKE.slice();MB_REVOKE=[];let bad=0;for(const u of todo){try{await fhAdmin.removeAccount(u)}catch(e){bad++;console.error(e)}}
 if(bad){mb$('mb-msg').textContent='Profil retiré, mais l’accès de '+bad+' compte(s) n’a pas pu être supprimé (droits insuffisants ou règles non à jour).';return}mbClose()}
-function mbSetLinks(mp,me){LINKS_READY=true;MB_LINKS=mp||{};MB_ME=me||null;mbRenderDom();try{if(window.nfBadge)nfBadge();if(window.nfScan)nfScan();if(window.cmRender&&editId)cmRender()}catch(e){}if(mb$('mb-modal').classList.contains('open'))mbDraftRender();rtRefresh()}
+function mbSetLinks(mp,me){LINKS_READY=true;MB_LINKS=mp||{};MB_ME=me||null;mbRenderDom();try{if(window.nfBadge)nfBadge();if(window.nfScan)nfScan();if(window.rmScan)rmScan();if(window.cmRender&&editId)cmRender()}catch(e){}if(mb$('mb-modal').classList.contains('open'))mbDraftRender();rtRefresh()}
 function mbSetRoles(owner,adm){MB_OWNER=owner||'';MB_ADMINS=adm||{};mbRenderDom();rtRefresh()}
 function mbReset(){LINKS_READY=false;MB_LINKS={};MB_ME=null;MB_ADMINS={};MB_OWNER='';IS_OWNER=false;CAN_MANAGE=false;mbLoad();mbRenderDom()}
 function meOpen(){mb$('me-msg').textContent='';mb$('me-name').value='';meRender();mb$('me-modal').classList.add('open')}
@@ -2453,7 +2455,7 @@ mbLoad();mbRenderDom();
 <div class="modal" style="width:460px;max-width:95vw;max-height:90vh;overflow-y:auto">
 <div class="modal-title" style="display:flex;align-items:center;justify-content:space-between"><span>🔔 Notifications</span><button class="btn" style="padding:5px 10px" onclick="nfClose()">✕</button></div>
 <div id="nf-list"></div>
-<div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px">Tu es prévenu quand quelqu’un t’assigne une tâche ou commente une tâche qui t’est assignée, dès que l’application est ouverte.</div>
+<div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px">Tu es prévenu quand quelqu’un t’assigne une tâche, commente une tâche qui t’est assignée, ou quand le rappel d’un événement qui te concerne arrive. Cela fonctionne dès que l’application est ouverte.</div>
 <div class="modal-footer"><button class="btn" onclick="nfPerm()">Alertes du navigateur</button><button class="btn" onclick="nfRead()">Tout marquer comme lu</button><button class="btn btn-primary" onclick="nfClose()">Fermer</button></div>
 </div></div>
 <script id="extras-js">
@@ -2512,7 +2514,7 @@ function cmDel(id){const x=tasks.find(y=>y.id===editId);if(!x)return;x.comments=
 const nfKey=s=>'fh_'+s+'_'+meId();
 function nfLoad(){try{return JSON.parse(localStorage.getItem(nfKey('nf'))||'[]')}catch(e){return[]}}
 function nfStore(a){try{localStorage.setItem(nfKey('nf'),JSON.stringify(a.slice(0,50)))}catch(e){}}
-function nfBadge(){const b=document.getElementById('nf-badge');if(!b)return;const n=meId()?nfLoad().filter(x=>!x.read).length:0;b.textContent=n>9?'9+':n;b.style.display=n?'flex':'none'}
+function nfBadge(){const n=meId()?nfLoad().filter(x=>!x.read).length:0;document.querySelectorAll('.nf-b').forEach(b=>{b.textContent=n>9?'9+':n;b.style.display=n?'flex':'none'})}
 function nfScan(){
 const me=meId();if(!me)return;const kk=nfKey('nk');let k=null;try{k=JSON.parse(localStorage.getItem(kk)||'null')}catch(e){}
 if(!k){localStorage.setItem(kk,JSON.stringify({since:Date.now(),n:{}}));return}
@@ -2523,16 +2525,36 @@ if((x.members||[]).includes(me))(x.comments||[]).forEach(c=>{if(c.ts>k.since&&c.
 if(!out.length)return;
 const ks=Object.keys(k.n);if(ks.length>400)ks.slice(0,ks.length-300).forEach(z=>delete k.n[z]);
 localStorage.setItem(kk,JSON.stringify(k));
-const L=nfLoad();out.forEach(o=>L.unshift({id:newId(),ts:Date.now(),tid:o.tid,txt:o.txt,read:false}));nfStore(L);nfBadge();
+nfAdd(out)}
+function nfAdd(out){const L=nfLoad();out.forEach(o=>L.unshift({id:newId(),ts:Date.now(),tid:o.tid,eid:o.eid,txt:o.txt,read:false}));nfStore(L);nfBadge();
 showToast('🔔 '+out[0].txt+(out.length>1?' (+'+(out.length-1)+')':''));
 try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification('FamilyHub',{body:out[0].txt})}catch(e){}}
+/* ---------- Rappels d'événements ---------- */
+function rmMine(e){const me=meId(),ms=e.members||[];return !me||!ms.length||ms.includes(me)}
+function rmWhen(e){const d=parseD(e.dateStart);if(!d)return null;const tm=(!e.allDay&&/^\d\d:\d\d$/.test(e.timeStart||''))?e.timeStart:'09:00';
+const s=new Date(d);s.setHours(+tm.slice(0,2),+tm.slice(3),0,0);let t;
+if(e.remMin!=null)t=new Date(s.getTime()-e.remMin*60000);
+else if(e.reminder!=null){t=new Date(d);t.setDate(t.getDate()-e.reminder);t.setHours(8,0,0,0);if(e.reminder===0&&t>s)t=new Date(s)}
+else return null;
+const ed=parseD(e.dateEnd&&e.dateEnd.length===10?e.dateEnd:e.dateStart)||d,en=new Date(ed);
+if(!e.allDay&&/^\d\d:\d\d$/.test(e.timeEnd||''))en.setHours(+e.timeEnd.slice(0,2),+e.timeEnd.slice(3),0,0);else en.setHours(23,59,59,0);
+return{t,s,en}}
+function rmLabel(e){const td=new Date();td.setHours(0,0,0,0);const dd=Math.round((parseD(e.dateStart)-td)/864e5);
+return(dd<0?'En cours':dd===0?"Aujourd'hui":dd===1?'Demain':'Dans '+dd+' jours')+' : « '+e.title+' »'+(!e.allDay&&e.timeStart&&dd===0?' à '+e.timeStart:'')}
+function rmScan(){const me=meId();if(!me||typeof cEvents==='undefined')return;let k=null;try{k=JSON.parse(localStorage.getItem(nfKey('rk'))||'null')}catch(e){}k=k||{n:{}};
+const now=new Date(),out=[];
+cEvents.forEach(e=>{if(!rmMine(e))return;const w=rmWhen(e);if(!w||now<w.t||now>w.en)return;const key=e.id+'_'+w.t.getTime();if(k.n[key])return;k.n[key]=1;out.push({eid:e.id,txt:'⏰ '+rmLabel(e)})});
+if(!out.length)return;const ks=Object.keys(k.n);if(ks.length>400)ks.slice(0,ks.length-300).forEach(z=>delete k.n[z]);
+localStorage.setItem(nfKey('rk'),JSON.stringify(k));nfAdd(out)}
+setInterval(()=>{try{rmScan();if(typeof cRenderAlerts==='function')cRenderAlerts()}catch(e){}},60000);
 function nfOpen(){nfRender();document.getElementById('nf-modal').classList.add('open')}
 function nfClose(){document.getElementById('nf-modal').classList.remove('open')}
 function nfRender(){const L=meId()?nfLoad():[];document.getElementById('nf-list').innerHTML=L.length?L.map(n=>{const d=new Date(n.ts);return '<div class="nf-it'+(n.read?'':' unread')+'" onclick="nfGo('+n.id+')"><span>'+(n.read?'•':'🔔')+'</span><div>'+esc(n.txt)+'<small>'+d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</small></div></div>'}).join(''):'<div class="cm-empty">Aucune notification pour l’instant.</div>'}
 function nfRead(){nfStore(nfLoad().map(n=>({...n,read:true})));nfBadge();nfRender()}
-function nfGo(id){const L=nfLoad(),n=L.find(x=>x.id===id);if(!n)return;n.read=true;nfStore(L);nfBadge();nfClose();if(tasks.find(x=>x.id===n.tid))editTask(n.tid)}
+function nfGo(id){const L=nfLoad(),n=L.find(x=>x.id===id);if(!n)return;n.read=true;nfStore(L);nfBadge();nfClose();if(n.eid){if(cEvents.find(x=>x.id===n.eid))openEvEdit(n.eid)}else if(tasks.find(x=>x.id===n.tid))editTask(n.tid)}
 function nfPerm(){try{if(!('Notification' in window)){showToast('Ce navigateur ne gère pas les alertes.');return}Notification.requestPermission().then(p=>showToast(p==='granted'?'🔔 Alertes du navigateur activées (application ouverte).':'Alertes du navigateur refusées.'))}catch(e){}}
 try{renderTasks()}catch(e){console.error(e)}
+try{if(typeof cRender==='function')cRender()}catch(e){console.error(e)}
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
