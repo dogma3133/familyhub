@@ -401,11 +401,15 @@ Partage de la charge mentale 🧠
       </div>
       <div class="form-row">
         <div class="form-group"><label class="form-label">Date début *</label><input class="form-input" type="date" id="ev-ds"></div>
-        <div class="form-group" id="ev-g-ts"><label class="form-label">Heure début</label><select class="form-input" id="ev-ts" onchange="evAutoEndTime()"></select></div>
+        <div class="form-group" id="ev-g-ts"><label class="form-label">Heure début</label>
+          <div class="tm"><button type="button" class="tm-b" onclick="tmStep('ev-ts',-15)" title="15 min plus tôt">−</button><input class="form-input tm-i" id="ev-ts" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" onfocus="this.select()" oninput="tmInput(this)" onblur="tmBlur(this)" onkeydown="tmKey(event,this)"><button type="button" class="tm-b" onclick="tmStep('ev-ts',15)" title="15 min plus tard">+</button></div>
+          <div class="tm-ch"><span onclick="tmSet('ev-ts','08:00')">8h</span><span onclick="tmSet('ev-ts','09:00')">9h</span><span onclick="tmSet('ev-ts','10:00')">10h</span><span onclick="tmSet('ev-ts','12:00')">12h</span><span onclick="tmSet('ev-ts','14:00')">14h</span><span onclick="tmSet('ev-ts','16:00')">16h</span><span onclick="tmSet('ev-ts','18:00')">18h</span><span onclick="tmSet('ev-ts','20:00')">20h</span></div></div>
       </div>
       <div class="form-row">
         <div class="form-group"><label class="form-label">Date fin</label><input class="form-input" type="date" id="ev-de"></div>
-        <div class="form-group" id="ev-g-te"><label class="form-label">Heure fin</label><select class="form-input" id="ev-te"></select></div>
+        <div class="form-group" id="ev-g-te"><label class="form-label">Heure fin</label>
+          <div class="tm"><button type="button" class="tm-b" onclick="tmStep('ev-te',-15)" title="15 min plus tôt">−</button><input class="form-input tm-i" id="ev-te" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" onfocus="this.select()" oninput="tmInput(this)" onblur="tmBlur(this)" onkeydown="tmKey(event,this)"><button type="button" class="tm-b" onclick="tmStep('ev-te',15)" title="15 min plus tard">+</button></div>
+          <div class="tm-ch"><span onclick="tmDur(30)">+30 min</span><span onclick="tmDur(60)">+1 h</span><span onclick="tmDur(90)">+1 h 30</span><span onclick="tmDur(120)">+2 h</span><span onclick="tmDur(180)">+3 h</span></div></div>
       </div>
       <div class="form-group"><label class="form-label">Lieu</label><input class="form-input" id="ev-loc" maxlength="100" placeholder="Stade, hôpital, école..."></div>
       <div class="form-group"><label class="form-label">Concerne</label><div style="display:flex;gap:6px;flex-wrap:wrap" id="ev-members"></div></div>
@@ -2182,24 +2186,28 @@ function openDayModal(ds){
   document.getElementById('day-modal').classList.add('open');
 }
 function closeDayModal(){document.getElementById('day-modal').classList.remove('open');}
-function buildTimeSelect(id, selected){
-  const sel=document.getElementById(id); if(!sel)return;
-  let opts='';
-  for(let h=0;h<24;h++) for(let m=0;m<60;m+=5){
-    const v=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
-    opts+=`<option value="${v}"${v===selected?' selected':''}>${v}</option>`;
-  }
-  sel.innerHTML=opts;
-}
-function evAutoEndTime(){
-  const ts=document.getElementById('ev-ts').value, ds=document.getElementById('ev-ds').value;
-  if(!ts)return;
-  const [h,m]=ts.split(':').map(Number);
-  let eh=h+1, em=m;
-  if(eh>=24){eh=23;em=55;}
-  buildTimeSelect('ev-te', String(eh).padStart(2,'0')+':'+String(em).padStart(2,'0'));
-  document.getElementById('ev-de').value=ds;
-}
+/* ---------- Saisie de l'heure : tapée à la main, boutons −/+, raccourcis ---------- */
+function tmParse(s){s=String(s||'').trim().toLowerCase();if(!s)return null;let h,m;
+let r=/^(\d{1,2})\s*(?:[:h.,\s]\s*(\d{1,2})?)$/.exec(s)||/^(\d{1,2})$/.exec(s);
+if(r){h=+r[1];m=r[2]!=null&&r[2]!==''?+r[2]:0;if(r[2]!=null&&r[2].length===1)m=+r[2]*10}
+else if(/^\d{3,4}$/.test(s)){h=+s.slice(0,-2);m=+s.slice(-2)}else return null;
+if(h>23||m>59)return null;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+function tmMin(v){const x=tmParse(v);return x?+x.slice(0,2)*60+ +x.slice(3):null}
+function tmFmt(n){n=((n%1440)+1440)%1440;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function tmInput(el){el.style.borderColor='';if(/^\d{4}$/.test(el.value))el.value=el.value.slice(0,2)+':'+el.value.slice(2)}
+function tmBlur(el){const v=tmParse(el.value);if(el.value.trim()===''){el.style.borderColor='';return}
+if(v){el.value=v;el.style.borderColor='';if(el.id==='ev-ts'&&String(tmMin(v))!==String(el.dataset.prev))evStartChanged()}else el.style.borderColor='var(--coral)'}
+function tmKey(e,el){if(e.key==='ArrowUp'){e.preventDefault();tmStep(el.id,e.shiftKey?60:15)}else if(e.key==='ArrowDown'){e.preventDefault();tmStep(el.id,e.shiftKey?-60:-15)}else if(e.key==='Enter'){e.preventDefault();tmBlur(el)}}
+function tmSet(id,v){const el=document.getElementById(id);el.value=v;el.style.borderColor='';if(id==='ev-ts')evStartChanged()}
+function tmStep(id,d){const el=document.getElementById(id);let m=tmMin(el.value);if(m==null)m=id==='ev-te'&&tmMin(document.getElementById('ev-ts').value)!=null?tmMin(document.getElementById('ev-ts').value)+60:9*60;el.value=tmFmt(m+d);el.style.borderColor='';if(id==='ev-ts')evStartChanged()}
+function tmDur(n){const s=tmMin(document.getElementById('ev-ts').value);if(s==null){document.getElementById('ev-ts').style.borderColor='var(--coral)';return}const e=document.getElementById('ev-te');e.value=tmFmt(Math.min(s+n,1439));e.style.borderColor='';document.getElementById('ev-de').value=document.getElementById('ev-ds').value}
+function buildTimeSelect(id,selected){const el=document.getElementById(id);if(!el)return;el.value=selected||'';el.style.borderColor='';if(id==='ev-ts')el.dataset.prev=tmMin(selected)==null?'':tmMin(selected)}
+/* à chaque changement de l'heure de début, l'heure de fin suit en gardant la même durée */
+function evStartChanged(){const ts=document.getElementById('ev-ts'),te=document.getElementById('ev-te'),ns=tmMin(ts.value);if(ns==null)return;
+const ps=ts.dataset.prev!==''&&ts.dataset.prev!=null?+ts.dataset.prev:null,oe=tmMin(te.value);
+let ne=(ps!=null&&oe!=null&&oe>=ps)?oe+(ns-ps):ns+60;if(ne>1439)ne=1439;if(ne<=ns&&ns<1439)ne=Math.min(ns+60,1439);
+te.value=tmFmt(ne);te.style.borderColor='';ts.dataset.prev=ns;document.getElementById('ev-de').value=document.getElementById('ev-ds').value}
+function evAutoEndTime(){evStartChanged()}
 function evToggleAllDay(){const a=document.getElementById('ev-allday').checked;document.getElementById('ev-g-ts').style.display=a?'none':'';document.getElementById('ev-g-te').style.display=a?'none':'';}
 function cRenderMemberBtns(sel){
   document.getElementById('ev-members').innerHTML=Object.entries(MEMBERS).map(([k,m])=>{const a=sel.includes(k);return`<button data-k="${k}" onclick="evToggleMbr('${k}',this,'${m.grad}')" style="width:30px;height:30px;border-radius:50%;font-size:11px;font-weight:700;cursor:pointer;border:2px solid ${a?'transparent':'var(--border)'};background:${a?m.grad:'var(--card2)'};color:${a?'#fff':'var(--muted)'};transition:all .18s" title="${m.name}">${m.init}</button>`;}).join('')+'<button id="ev-all" type="button" onclick="evToggleAll()" style="height:30px;border-radius:15px;padding:0 12px;font-size:11px;font-weight:700;cursor:pointer;margin-left:4px;transition:all .18s">👨‍👩‍👧‍👦 Toute la famille</button>';
@@ -2239,6 +2247,10 @@ function saveEv(){
   const title=document.getElementById('ev-title').value.trim();if(!title){alert('Le titre est obligatoire.');return;}
   const ds=document.getElementById('ev-ds').value;if(!ds){alert('La date de début est obligatoire.');return;}
   const allDay=document.getElementById('ev-allday').checked;
+  if(!allDay){const a=document.getElementById('ev-ts'),b=document.getElementById('ev-te');tmBlur(a);tmBlur(b);
+    if(tmMin(a.value)==null){alert('Heure de début invalide. Exemples : 14:30, 14h30, 1430.');a.focus();return;}
+    if(tmMin(b.value)==null){alert('Heure de fin invalide. Exemples : 15:30, 15h30, 1530.');b.focus();return;}
+    const de=document.getElementById('ev-de').value||ds;if(de===ds&&tmMin(b.value)<=tmMin(a.value)){alert('L’heure de fin doit être après l’heure de début.');b.focus();return;}}
   const ev={id:cEditId||Date.now(),title,cat:document.getElementById('ev-cat').value,allDay,dateStart:ds,dateEnd:document.getElementById('ev-de').value||ds,timeStart:allDay?'':document.getElementById('ev-ts').value,timeEnd:allDay?'':document.getElementById('ev-te').value,location:document.getElementById('ev-loc').value,notes:document.getElementById('ev-notes').value,reminder:(()=>{const v=document.getElementById('ev-reminder').value;return v!==''&&v[0]!=='m'?parseInt(v):undefined})(),remMin:(()=>{const v=document.getElementById('ev-reminder').value;return v&&v[0]==='m'?parseInt(v.slice(1)):undefined})(),members:evGetMbrs()};
   cLoad();if(cEditId)cEvents=cEvents.map(e=>e.id===cEditId?ev:e);else cEvents.push(ev);
   cSave();closeEvModal();cRender();
@@ -2438,6 +2450,8 @@ mbLoad();mbRenderDom();
 </style>
 <div id="auth-ov"><div id="auth-box"></div></div>
 <style>
+.tm{display:flex;gap:4px;align-items:center}.tm-i{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.5px;min-width:0}.tm-b{width:30px;height:36px;flex-shrink:0;border-radius:9px;border:1px solid var(--border);background:var(--card2);color:var(--text2);font-size:16px;font-weight:700;cursor:pointer;line-height:1}.tm-b:hover{background:var(--card3)}
+.tm-ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.tm-ch span{font-size:10px;font-weight:700;color:var(--text2);background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:2px 7px;cursor:pointer;user-select:none}.tm-ch span:hover{background:var(--violet);color:#fff;border-color:transparent}
 .k-bdg{font-size:10px;font-weight:700;color:var(--text2);background:var(--card3);border-radius:8px;padding:1px 5px;white-space:nowrap}
 .cm-it{display:flex;gap:8px;margin-bottom:8px}.cm-b{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:6px 9px}
 .cm-h{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center}.cm-h b{color:var(--text2)}.cm-h a{margin-left:auto;color:var(--muted);text-decoration:none;cursor:pointer}
