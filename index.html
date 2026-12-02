@@ -1265,6 +1265,8 @@ function cancelListTooltip(){
 clearTimeout(_listTooltipTimer);
 hideRowTooltip();
 }
+document.addEventListener('mouseover',function(e){const r=e.target.closest&&e.target.closest('.list-row');if(!r)return;const onB=!!e.target.closest('button,.k-bdg'),fromB=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('button,.k-bdg')&&r.contains(e.relatedTarget);
+if(onB){clearTimeout(_listTooltipTimer);hideRowTooltip()}else if(fromB){const m=(r.getAttribute('onmouseenter')||'').match(/,(\d+)\)/);if(m){clearTimeout(_listTooltipTimer);_listTooltipTimer=setTimeout(()=>showRowTooltip(e,+m[1]),1000)}}});
 function showRowTooltip(e,id){
 const tt=document.getElementById('row-tooltip');
 if(!tt)return;
