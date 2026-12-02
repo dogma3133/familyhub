@@ -138,9 +138,9 @@ Vue d'ensemble
 </div>
 <span class="stat-sec" style="font-size:12px;font-weight:800;color:var(--text2);line-height:1.2">Courses</span>
 </div>
-<div class="stat-num g-sky">12</div>
+<div class="stat-num g-sky" id="dash-shop">–</div>
 <div class="stat-label">Articles à acheter</div>
-<div class="stat-chip" style="background:rgba(0,188,212,.12);color:var(--sky)">Données d’exemple</div>
+<div class="stat-chip" style="background:rgba(0,188,212,.12);color:var(--sky)" id="dash-shop-chip">…</div>
 </div>
 <div class="stat-card sc4" style="cursor:pointer" onclick="scrollToSection('budget')">
 <div class="stat-top" style="display:flex;align-items:center;gap:10px;margin-bottom:2px">
@@ -434,48 +434,23 @@ Partage de la charge mentale 🧠
 <div class="section-divider"></div>
 <div id="courses" style="background:rgba(0,188,212,.04);border-radius:20px;border:1px solid rgba(0,188,212,.1);padding:4px 4px 8px;margin-bottom:4px;">
 <div class="section-hd">
-<div class="section-title"><div class="section-dot" style="background:var(--sky)"></div>Listes de courses</div>
-<span class="section-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg> Ajouter un article</span>
-</div>
-<div class="grid-2">
-<div class="card">
-<div class="card-hd">
-<div class="card-title"><div class="card-dot" style="background:var(--lime)"></div>Liste de la semaine</div>
-<span class="card-link">12 articles</span>
-</div>
-<div class="tabs">
-<div class="tab active" onclick="switchTab(this,'.tab')">Semaine</div>
-<div class="tab" onclick="switchTab(this,'.tab')">Suivant</div>
-<div class="tab" onclick="switchTab(this,'.tab')">Favoris</div>
-</div>
-<div class="sec-div"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M6 20c0-8 6-16 16-16-2 8-8 16-16 16z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 20L16 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Fruits & Légumes</div>
-<div class="ci"><div class="chk on"></div><span class="cin-name done">Carottes (1kg)</span><div style="flex:1"></div><div class="ci-av" style="background:linear-gradient(135deg,var(--amber),var(--coral))">M</div></div>
-<div class="ci"><div class="chk"></div><span class="cin-name">Pommes (6)</span><div style="flex:1"></div><div class="ci-av" style="background:linear-gradient(135deg,var(--amber),var(--coral))">M</div></div>
-<div class="ci"><div class="chk"></div><span class="cin-name">Salade verte</span><div style="flex:1"></div><div class="ci-av" style="background:linear-gradient(135deg,var(--coral),var(--pink))">P</div></div>
-<div class="sec-div" style="margin-top:8px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M7 16a4 4 0 0 1-4-4c0-4 4-8 4-8s4 4 4 8a4 4 0 0 1-4 4z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 16a4 4 0 0 1-4-4c0-4 4-8 4-8s4 4 4 8a4 4 0 0 1-4 4z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Produits laitiers</div>
-<div class="ci"><div class="chk"></div><span class="cin-name">Lait (3L)</span><div style="flex:1"></div><div class="ci-av" style="background:linear-gradient(135deg,var(--coral),var(--pink))">P</div></div>
-<div class="ci"><div class="chk"></div><span class="cin-name">Yaourts nature ×8</span><div style="flex:1"></div><div class="ci-av" style="background:linear-gradient(135deg,var(--sky),var(--lime))">S</div></div>
-<div class="ci"><div class="chk on"></div><span class="cin-name done">Fromage râpé</span><div style="flex:1"></div><div class="ci-av" style="background:linear-gradient(135deg,var(--amber),var(--coral))">M</div></div>
-<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;text-align:center;color:var(--muted)">
-2 cochés · <b style="color:var(--lime)">10 restants</b>
+<div class="section-title"><div class="section-dot" style="background:var(--sky)"></div>Listes de courses 🛒</div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<button class="btn" onclick="shListOpen()" style="padding:6px 12px;font-size:12px">+ Nouvelle liste</button>
+<button class="btn btn-primary" onclick="shStoreOpen()" style="padding:6px 12px;font-size:12px">🛒 Mode magasin</button>
 </div>
 </div>
-<div class="card">
-<div class="card-hd">
-<div class="card-title"><div class="card-dot" style="background:var(--amber)"></div>Épicerie & Divers</div>
-<span class="card-link">8 articles</span>
+<div class="card" id="sh-card" style="margin:0 8px">
+<div id="sh-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
+<div id="sh-add" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+<input class="form-input" id="sh-in" list="sh-sug" maxlength="60" placeholder="Ajouter un produit…" autocomplete="off" style="flex:1;min-width:160px" onkeydown="if(event.key==='Enter')shAdd()" oninput="shGuess()">
+<datalist id="sh-sug"></datalist>
+<input class="form-input" id="sh-q" maxlength="12" placeholder="Qté" style="width:70px" onkeydown="if(event.key==='Enter')shAdd()">
+<select class="form-input" id="sh-r" style="width:auto;max-width:170px"></select>
+<button class="btn btn-primary" onclick="shAdd()">Ajouter</button>
 </div>
-<div class="sec-div"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Épicerie</div>
-<div class="ci"><div class="chk"></div><span class="cin-name">Pâtes (2 paquets)</span><div style="flex:1"></div><div class="ci-av" style="background:linear-gradient(135deg,var(--amber),var(--coral))">M</div></div>
-<div class="ci"><div class="chk"></div><span class="cin-name">Riz basmati (1kg)</span><div style="flex:1"></div><div class="ci-av" style="background:linear-gradient(135deg,var(--amber),var(--coral))">M</div></div>
-<div class="ci"><div class="chk"></div><span class="cin-name">Sauce tomate ×3</span><div style="flex:1"></div><div class="ci-av" style="background:linear-gradient(135deg,var(--coral),var(--pink))">P</div></div>
-<div class="sec-div" style="margin-top:8px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg> Entretien</div>
-<div class="ci"><div class="chk"></div><span class="cin-name">Liquide vaisselle</span><div style="flex:1"></div><div class="ci-av" style="background:linear-gradient(135deg,var(--sky),var(--lime))">S</div></div>
-<div class="ci"><div class="chk"></div><span class="cin-name">Papier essuie-tout ×6</span><div style="flex:1"></div><div class="ci-av" style="background:linear-gradient(135deg,var(--coral),var(--pink))">P</div></div>
-<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;text-align:center;color:var(--muted)">
-0 coché · <b style="color:var(--amber)">5 restants</b>
-</div>
-</div>
+<div id="sh-list"></div>
+<div id="sh-foot" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)"></div>
 </div>
 </div>
 <div class="section-divider"></div>
@@ -2662,6 +2637,93 @@ m.innerHTML='<div class="modal" style="width:440px;max-width:94vw"><div style="f
 document.getElementById('st-toast').value=String(FHS('toast'));document.getElementById('st-tip').value=String(FHS('tip'));document.getElementById('st-autocm').value=FHS('autocm')?'1':'0';m.classList.add('open')}
 function stClose(){const m=document.getElementById('st-modal');if(m)m.classList.remove('open')}
 function stTest(){showToast('🔔 Voici une bulle d’avertissement')}
+
+/* ---------- Listes de courses ---------- */
+const SH_K={L:'fh_shl_v1',PL:'fh_pshl_v1',I:'fh_shi_v1',PI:'fh_pshi_v1'};
+const RAYONS=[{id:'fl',n:'Fruits & légumes',ic:'🥬'},{id:'bo',n:'Boulangerie',ic:'🥖'},{id:'fr',n:'Frais & crèmerie',ic:'🧀'},{id:'vi',n:'Viandes & poissons',ic:'🥩'},{id:'ep',n:'Épicerie',ic:'🥫'},{id:'bs',n:'Boissons',ic:'🥤'},{id:'su',n:'Surgelés',ic:'🧊'},{id:'hy',n:'Hygiène & maison',ic:'🧴'},{id:'au',n:'Autre',ic:'📦'}];
+const RAY_WORDS={fl:'pomme poire banane orange citron clementine fraise raisin kiwi melon pasteque peche abricot cerise carotte tomate salade courgette aubergine poivron oignon ail echalote pomme de terre patate concombre champignon haricot epinard brocoli chou poireau radis avocat legume fruit persil basilic herbe',bo:'pain baguette brioche croissant viennoiserie pain de mie',fr:'lait yaourt yaourts fromage beurre creme oeuf oeufs gruyere emmental mozzarella jambon lardons dessert fromage blanc compote',vi:'poulet boeuf viande steak poisson saumon thon jambon saucisse steack porc veau dinde cabillaud crevette merguez',ep:'pates riz farine sucre sel huile vinaigre sauce conserve cereales biscuit chocolat cafe the confiture miel lentilles semoule moutarde ketchup mayonnaise chips gateau',bs:'eau jus soda coca biere vin sirop limonade cafe boisson lait vegetal',su:'surgele glace pizza frites poisane nuggets legumes surgeles',hy:'papier essuie-tout liquide vaisselle lessive dentifrice shampoing savon gel douche eponge sac poubelle mouchoir lingette deodorant adoucissant nettoyant brosse couches coton'};
+let SH={L:[],PL:[],I:[],PI:[]},SH_ACT=null,SH_STORE=false;
+function shRd(k){try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id!=null):[]}catch(e){return[]}}
+function shLoad(){SH.L=shRd(SH_K.L);SH.PL=shRd(SH_K.PL);SH.I=shRd(SH_K.I);SH.PI=shRd(SH_K.PI);
+SH.L.sort((a,b)=>(a.o||0)-(b.o||0));SH.PL.sort((a,b)=>(a.o||0)-(b.o||0));
+if(!SH.L.length&&!SH.PL.length){SH.L=[{id:'main',name:'Courses',ic:'🛒',o:0}];shSave('L')}
+try{SH_ACT=localStorage.getItem('fh_sh_act')||SH_ACT}catch(e){}
+if(!shLists().some(l=>l.id===SH_ACT))SH_ACT=shLists()[0]?shLists()[0].id:null}
+function shSave(k){try{localStorage.setItem(SH_K[k],JSON.stringify(SH[k]))}catch(e){}}
+function shLists(){return SH.L.map(l=>({...l,priv:false})).concat(SH.PL.map(l=>({...l,priv:true})))}
+function shCur(){return shLists().find(l=>l.id===SH_ACT)||null}
+function shItems(l){return (l.priv?SH.PI:SH.I).filter(x=>x.l===l.id)}
+function shNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function shGuessRay(n){const w=shNorm(n);let best=null;for(const r in RAY_WORDS){for(const k of RAY_WORDS[r].split(' ')){if(k&&(w===k||w.split(/[\s'’-]+/).includes(k)||(k.length>3&&w.includes(k)))){return r}}}return 'au'}
+function shGuess(){const s=document.getElementById('sh-r');if(!s||s.dataset.manual==='1')return;const v=document.getElementById('sh-in').value.trim();s.value=v?shGuessRay(v):'au'}
+function shTabs(){return shLists().map(l=>{const n=shItems(l).filter(x=>!x.d).length;return '<button class="pill'+(l.id===SH_ACT?' active':'')+'" onclick="shSel(\''+l.id+'\')" style="display:flex;align-items:center;gap:5px">'+esc(l.ic||'🛒')+' '+esc(l.name)+(l.priv?' 🔒':'')+(n?'<span style="background:var(--coral);color:#fff;border-radius:9px;padding:0 6px;font-size:10px;font-weight:800">'+n+'</span>':'')+'</button>'}).join('')}
+function shSel(id){SH_ACT=id;try{localStorage.setItem('fh_sh_act',id)}catch(e){}shRender()}
+function shRow(x,big){const m=MEMBERS[x.by];return '<div class="ci" style="'+(big?'padding:14px 8px;font-size:17px;':'')+'"><div class="chk'+(x.d?' on':'')+'" onclick="shToggle('+x.id+')" style="cursor:pointer;'+(big?'width:28px;height:28px;':'')+'"></div><span class="cin-name'+(x.d?' done':'')+'" onclick="shToggle('+x.id+')" style="cursor:pointer;'+(big?'font-size:17px;':'')+'">'+esc(x.n)+(x.q?' <b style="color:var(--text2)">× '+esc(x.q)+'</b>':'')+'</span><div style="flex:1"></div>'+(m?'<div class="ci-av" title="Ajouté par '+esc(m.name)+'" style="background:'+m.grad+'">'+esc(m.init)+'</div>':'')+(big?'':'<button class="btn" style="padding:2px 7px;font-size:11px;color:var(--muted)" title="Supprimer" onclick="shDel('+x.id+')">✕</button>')+'</div>'}
+function shGroups(items,big){let h='';const todo=items.filter(x=>!x.d),done=items.filter(x=>x.d);
+RAYONS.forEach(r=>{const a=todo.filter(x=>(RAYONS.some(y=>y.id===x.r)?x.r:'au')===r.id);if(a.length)h+='<div class="sec-div" style="margin-top:8px">'+r.ic+' '+r.n+'</div>'+a.map(x=>shRow(x,big)).join('')});
+if(done.length)h+='<div class="sec-div" style="margin-top:12px;opacity:.7">✓ Dans le panier ('+done.length+')</div><div style="opacity:.6">'+done.map(x=>shRow(x,big)).join('')+'</div>';
+return h}
+function shRender(){const box=document.getElementById('sh-list');if(!box)return;const tabs=document.getElementById('sh-tabs');tabs.innerHTML=shTabs();
+const sel=document.getElementById('sh-r');if(sel&&!sel.options.length){sel.innerHTML=RAYONS.map(r=>'<option value="'+r.id+'">'+r.ic+' '+r.n+'</option>').join('');sel.value='au';sel.onchange=function(){this.dataset.manual='1'}}
+const l=shCur(),foot=document.getElementById('sh-foot');
+if(!l){box.innerHTML='<div class="cm-empty">Aucune liste. Crée-en une avec « + Nouvelle liste ».</div>';foot.innerHTML='';shDash();return}
+const its=shItems(l);box.innerHTML=its.length?shGroups(its,false):'<div class="cm-empty" style="padding:14px 4px">Liste vide. Ajoute un premier produit ci-dessus 👆</div>';
+const rest=its.filter(x=>!x.d).length,dn=its.length-rest;
+foot.innerHTML='<span><b style="color:var(--lime)">'+rest+' restant'+(rest>1?'s':'')+'</b> · '+dn+' coché'+(dn>1?'s':'')+(l.priv?' · 🔒 liste privée (visible par toi seul)':' · 👨‍👩‍👧‍👦 partagée avec la famille')+'</span><span style="flex:1"></span>'
++(dn?'<button class="btn" style="padding:4px 10px;font-size:12px" onclick="shClear()">🧹 Vider les cochés</button>':'')
++'<button class="btn" style="padding:4px 10px;font-size:12px" onclick="shListOpen(\''+l.id+'\')">✏️ Modifier la liste</button>';
+const sg=document.getElementById('sh-sug');if(sg){const names=new Set();SH.I.concat(SH.PI).forEach(x=>names.add(x.n));sg.innerHTML=[...names].slice(0,200).map(n=>'<option value="'+esc(n)+'">').join('')}
+if(SH_STORE)shStoreRender();shDash()}
+function shDash(){const e=document.getElementById('dash-shop');if(!e)return;const n=SH.I.concat(SH.PI).filter(x=>!x.d).length;e.textContent=n;const c=document.getElementById('dash-shop-chip');if(c){const k=shLists().length;c.textContent=k+' liste'+(k>1?'s':'')}}
+function shAdd(){const l=shCur();if(!l)return;const inp=document.getElementById('sh-in'),q=document.getElementById('sh-q'),r=document.getElementById('sh-r');let n=inp.value.trim().replace(/\s+/g,' ');if(!n)return;
+let qty=q.value.trim();const m=n.match(/^(\d+(?:[.,]\d+)?)\s*(?:x|×)?\s+(.+)$/i);if(m&&!qty){qty=m[1];n=m[2]}
+const its=l.priv?SH.PI:SH.I;if(its.filter(x=>x.l===l.id).length>=300){showToast('⚠ 300 articles au maximum par liste.');return}
+const dup=its.find(x=>x.l===l.id&&!x.d&&shNorm(x.n)===shNorm(n));if(dup&&!confirm('« '+dup.n+' » est déjà dans la liste. L’ajouter quand même ?'))return;
+its.push({id:newId(),l:l.id,n:n.slice(0,60),q:qty.slice(0,12),r:(r.dataset.manual==='1'?r.value:shGuessRay(n)),by:meId(),d:0,t:Date.now()});
+shSave(l.priv?'PI':'I');inp.value='';q.value='';r.dataset.manual='';r.value='au';shRender();inp.focus()}
+function shToggle(id){let k='I',x=SH.I.find(y=>y.id===id);if(!x){k='PI';x=SH.PI.find(y=>y.id===id)}if(!x)return;x.d=x.d?0:1;x.dt=Date.now();x.db=meId();shSave(k);shRender()}
+function shDel(id){let k='I',a=SH.I;if(!a.some(y=>y.id===id)){k='PI';a=SH.PI}SH[k]=a.filter(y=>y.id!==id);shSave(k);shRender()}
+function shClear(){const l=shCur();if(!l)return;const k=l.priv?'PI':'I',n=SH[k].filter(x=>x.l===l.id&&x.d).length;if(!n)return;if(!confirm('Retirer les '+n+' article'+(n>1?'s':'')+' coché'+(n>1?'s':'')+' de « '+l.name+' » ?'))return;SH[k]=SH[k].filter(x=>!(x.l===l.id&&x.d));shSave(k);shRender()}
+/* fenêtre liste (créer / modifier) */
+const SH_ICONS=['🛒','🥖','💊','🔨','🎁','🍷','🧴','🐶','👶','🏖️','🎂','🌿'];
+let SHE=null;
+function shListOpen(id){let m=document.getElementById('shl-modal');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='shl-modal';m.onclick=function(e){if(e.target===this)shListClose()};document.body.appendChild(m)}
+const l=id?shLists().find(x=>x.id===id):null;SHE={id:l?l.id:null,priv:l?l.priv:false,ic:l?l.ic||'🛒':'🛒'};
+m.innerHTML='<div class="modal" style="width:440px;max-width:94vw"><div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:12px">'+(l?'✏️ Modifier la liste':'➕ Nouvelle liste')+'</div>'
++'<div class="form-group"><label>Nom</label><input class="form-input" id="shl-name" maxlength="24" placeholder="Pharmacie, Bricolage, Cadeaux Noël…" value="'+(l?esc(l.name):'')+'"></div>'
++'<div class="form-group"><label>Icône</label><div id="shl-ic" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>'
++(l?'':'<div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="shl-priv"> 🔒 Liste privée (visible par moi seul, idéal pour les cadeaux)</label></div>')
++(l?'<div id="shl-vis" style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px"></div>':'')
++'<div id="shl-msg" style="font-size:12px;color:var(--coral);min-height:16px"></div><div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px;flex-wrap:wrap"><div style="display:flex;gap:6px;flex-wrap:wrap">'+(l?'<button class="btn" style="color:var(--coral)" onclick="shListDel()">🗑 Supprimer</button>':'')+'</div><div style="display:flex;gap:8px"><button class="btn" onclick="shListClose()">Annuler</button><button class="btn btn-primary" onclick="shListSave()">Enregistrer</button></div></div></div>';
+shIcRender();if(l)shVisRender();m.classList.add('open');setTimeout(()=>document.getElementById('shl-name').focus(),50)}
+function shIcRender(){document.getElementById('shl-ic').innerHTML=SH_ICONS.map(i=>'<span onclick="SHE.ic=\''+i+'\';shIcRender()" style="font-size:20px;cursor:pointer;padding:3px 6px;border-radius:8px;border:2px solid '+(SHE.ic===i?'var(--text)':'transparent')+'">'+i+'</span>').join('')}
+function shVisRender(){const l=shLists().find(x=>x.id===SHE.id);if(!l)return;const el=document.getElementById('shl-vis');
+if(l.priv)el.innerHTML='🔒 Liste privée : toi seul la vois. <button class="btn" style="padding:3px 9px;font-size:12px" onclick="shMove(true)">👨‍👩‍👧‍👦 Partager avec toute la famille</button>';
+else el.innerHTML='👨‍👩‍👧‍👦 Liste partagée avec toute la famille.'+((l.by&&l.by===meId())?' <button class="btn" style="padding:3px 9px;font-size:12px" onclick="shMove(false)">🔒 Repasser en privé</button>':'')}
+function shListClose(){const m=document.getElementById('shl-modal');if(m)m.classList.remove('open')}
+function shListSave(){const nm=document.getElementById('shl-name').value.trim().replace(/\s+/g,' ');const box=document.getElementById('shl-msg');if(!nm){box.textContent='Donne un nom à la liste.';return}
+if(shLists().some(x=>x.id!==SHE.id&&shNorm(x.name)===shNorm(nm))){box.textContent='Une liste porte déjà ce nom.';return}
+if(SHE.id){const l=shLists().find(x=>x.id===SHE.id),k=l.priv?'PL':'L',o=SH[k].find(x=>x.id===SHE.id);if(o){o.name=nm;o.ic=SHE.ic;shSave(k)}}
+else{if(shLists().length>=15){box.textContent='15 listes au maximum.';return}const pv=document.getElementById('shl-priv').checked,k=pv?'PL':'L',id='l'+newId();SH[k].push({id,name:nm,ic:SHE.ic,o:SH[k].length+1,by:meId()});shSave(k);SH_ACT=id;try{localStorage.setItem('fh_sh_act',id)}catch(e){}}
+shListClose();shRender()}
+function shListDel(){const l=shLists().find(x=>x.id===SHE.id);if(!l)return;const n=shItems(l).length;if(!confirm('Supprimer la liste « '+l.name+' »'+(n?' et ses '+n+' article'+(n>1?'s':''):'')+' ?'))return;
+const k=l.priv?'PL':'L',ki=l.priv?'PI':'I';SH[k]=SH[k].filter(x=>x.id!==l.id);SH[ki]=SH[ki].filter(x=>x.l!==l.id);shSave(k);shSave(ki);shListClose();shRender()}
+function shMove(toShared){const l=shLists().find(x=>x.id===SHE.id);if(!l||l.priv===!toShared)return;
+if(toShared&&!confirm('Partager « '+l.name+' » avec TOUTE la famille ? Tous les membres verront la liste et ses articles.'))return;
+const from=l.priv?'PL':'L',to=toShared?'L':'PL',fi=l.priv?'PI':'I',ti=toShared?'I':'PI';
+const obj=SH[from].find(x=>x.id===l.id),its=SH[fi].filter(x=>x.l===l.id);
+SH[from]=SH[from].filter(x=>x.id!==l.id);SH[fi]=SH[fi].filter(x=>x.l!==l.id);
+const o2={id:obj.id,name:obj.name,ic:obj.ic,o:SH[to].length+1,by:obj.by||meId()};SH[to].push(o2);its.forEach(x=>SH[ti].push(x));
+shSave(to);shSave(ti);shSave(from);shSave(fi);shListClose();shRender();showToast(toShared?'👨‍👩‍👧‍👦 Liste partagée avec la famille.':'🔒 Liste repassée en privé.')}
+/* mode magasin */
+function shStoreOpen(){const l=shCur();if(!l){showToast('Crée d’abord une liste.');return}let m=document.getElementById('sh-store');if(!m){m=document.createElement('div');m.id='sh-store';m.style.cssText='position:fixed;inset:0;z-index:12000;background:var(--bg);overflow-y:auto;display:none';document.body.appendChild(m)}SH_STORE=true;m.style.display='block';shStoreRender()}
+function shStoreClose(){SH_STORE=false;const m=document.getElementById('sh-store');if(m)m.style.display='none'}
+function shStoreRender(){const m=document.getElementById('sh-store'),l=shCur();if(!m||!l)return;const its=shItems(l),rest=its.filter(x=>!x.d).length;
+m.innerHTML='<div style="max-width:640px;margin:0 auto;padding:14px 14px 80px"><div style="position:sticky;top:0;background:var(--bg);padding:6px 0 10px;z-index:2"><div style="display:flex;align-items:center;gap:8px"><div style="font-size:18px;font-weight:800;color:var(--text);flex:1">'+esc(l.ic||'🛒')+' '+esc(l.name)+(l.priv?' 🔒':'')+'</div><button class="btn btn-primary" onclick="shStoreClose()">Terminé</button></div>'
++'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+shLists().map(x=>'<button class="pill'+(x.id===l.id?' active':'')+'" onclick="shSel(\''+x.id+'\')">'+esc(x.ic||'🛒')+' '+esc(x.name)+'</button>').join('')+'</div>'
++'<div style="margin-top:8px;font-size:13px;color:var(--muted)"><b style="color:var(--lime)">'+rest+' restant'+(rest>1?'s':'')+'</b> sur '+its.length+'</div></div>'
++(its.length?shGroups(its,true):'<div class="cm-empty" style="padding:20px 0">Liste vide.</div>')+'</div>'}
+shLoad();shRender();
 /* ---------- Fenêtre des commentaires (clic sur la pastille) ---------- */
 let cpTid=null;
 function cpEnsure(){if(document.getElementById('cp-modal'))return;const d=document.createElement('div');d.className='modal-overlay';d.id='cp-modal';d.onclick=function(e){if(e.target===this)cpClose()};
@@ -2729,9 +2791,9 @@ import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmai
 import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,collection,onSnapshot,writeBatch,deleteDoc,deleteField,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAVJsL_hlbnXQAuPQV7xt5aZd4_Vvs8s-E",authDomain:"familyhub-74737.firebaseapp.com",projectId:"familyhub-74737",storageBucket:"familyhub-74737.firebasestorage.app",messagingSenderId:"834704322259",appId:"1:834704322259:web:2ae315ad8fd9ddd0e2ee26"});
 const auth=getAuth(app);let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
-const COLS={fh_tasks_v2:'tasks',fh_archives_v1:'archives',fh_events_v2:'events',fh_feries:'feries',fh_members_v1:'members',fh_ptasks_v1:'priv/@/tasks',fh_parch_v1:'priv/@/archives',fh_cats_v1:'cats'};
+const COLS={fh_tasks_v2:'tasks',fh_archives_v1:'archives',fh_events_v2:'events',fh_feries:'feries',fh_members_v1:'members',fh_ptasks_v1:'priv/@/tasks',fh_parch_v1:'priv/@/archives',fh_cats_v1:'cats',fh_shl_v1:'shoplists',fh_shi_v1:'shopitems',fh_pshl_v1:'priv/@/shoplists',fh_pshi_v1:'priv/@/shopitems'};
 const cp=k=>COLS[k].replace('@',auth.currentUser?auth.currentUser.uid:'_').split('/');
-const REFRESH={fh_tasks_v2:()=>{load();renderTasks();updateStats();updateAlerts()},fh_archives_v1:()=>{},fh_ptasks_v1:()=>{load();renderTasks();updateStats();updateAlerts()},fh_parch_v1:()=>{},fh_cats_v1:()=>{catLoad();evCatLoad();renderTasks();cRender()},fh_events_v2:()=>{cLoad();cRender()},fh_feries:()=>{cFeries=JSON.parse(localStorage.getItem('fh_feries')||'{}');cRender()},fh_members_v1:()=>{mbLoad();mbRenderDom();renderTasks();updateStats();cRender()}};
+const REFRESH={fh_tasks_v2:()=>{load();renderTasks();updateStats();updateAlerts()},fh_archives_v1:()=>{},fh_ptasks_v1:()=>{load();renderTasks();updateStats();updateAlerts()},fh_parch_v1:()=>{},fh_cats_v1:()=>{catLoad();evCatLoad();renderTasks();cRender()},fh_shl_v1:()=>{shLoad();shRender()},fh_shi_v1:()=>{shLoad();shRender()},fh_pshl_v1:()=>{shLoad();shRender()},fh_pshi_v1:()=>{shLoad();shRender()},fh_events_v2:()=>{cLoad();cRender()},fh_feries:()=>{cFeries=JSON.parse(localStorage.getItem('fh_feries')||'{}');cRender()},fh_members_v1:()=>{mbLoad();mbRenderDom();if(window.shRender)shRender();renderTasks();updateStats();cRender()}};
 let fid=null,famName='',isOwner=false,canManage=false,ownerUid='',admins={},applying=false,unsubs=[];const last={};
 const _set=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===localStorage&&COLS[k])push(k,v)};
@@ -2808,7 +2870,7 @@ let _rv=false;
 async function revoked(){if(_rv)return;_rv=true;unsubs.forEach(x=>x());unsubs=[];fid=null;const u=auth.currentUser;try{if(u)await deleteDoc(doc(db,'users',u.uid))}catch(e){}
 Object.keys(COLS).forEach(k=>localStorage.removeItem(k));if(window.mbReset)mbReset();
 if(u){familyUI(u);err('Ton accès à cette famille a été retiré par un administrateur.')}else loginUI();_rv=false}
-function clearLocal(){Object.keys(COLS).forEach(k=>localStorage.removeItem(k));try{load();renderTasks();updateStats();updateAlerts();cLoad();cRender();if(window.mbReset)mbReset()}catch(e){console.error(e)}}
+function clearLocal(){Object.keys(COLS).forEach(k=>localStorage.removeItem(k));try{if(window.shLoad){shLoad();shRender()}load();renderTasks();updateStats();updateAlerts();cLoad();cRender();if(window.mbReset)mbReset()}catch(e){console.error(e)}}
 onAuthStateChanged(auth,async u=>{unsubs.forEach(x=>x());unsubs=[];fid=null;if(!u){clearLocal();return loginUI()}$('auth-ov').style.display='flex';$('auth-box').innerHTML=head('Chargement…');
 try{const s=await getDoc(doc(db,'users',u.uid));const inv=pendingInv();
 if(s.exists()&&s.data().familyId){const had=!!inv;if(inv)clearInv();await enter(s.data().familyId);if(had){try{showToast('Ce compte fait déjà partie d’une famille : invitation ignorée.')}catch(e){}}}
