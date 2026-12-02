@@ -855,7 +855,7 @@ function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'
 function parseD(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
 function isOverdueT(t){if(!t||t.status==='done'||!t.due)return false;const d=parseD(t.due);if(!d)return false;const td=new Date();td.setHours(0,0,0,0);return d<td}
 const REC_LABEL={daily:'Tous les jours',weekly:'Chaque semaine',biweekly:'Toutes les 2 semaines',monthly:'Chaque mois',yearly:'Chaque année'};
-function badgesHtml(t){let h='';if(t.rec)h+='<span class="k-bdg" title="'+esc(REC_LABEL[t.rec]||'Répétée')+'">🔁</span>';if(t.priv)h+='<span class="k-bdg" title="Tâche privée : visible par toi seul">🔒</span>';const n=(t.comments||[]).length;if(n){const u=window.cmUnread?cmUnread(t):0;h+='<span class="k-bdg k-bdg-cm'+(u?'':' read')+'" title="'+n+' commentaire'+(n>1?'s':'')+(u?' · '+u+' non lu'+(u>1?'s':''):' · tout est lu')+'">💬 '+n+'</span>';}return h}
+function badgesHtml(t){let h='';if(t.rec)h+='<span class="k-bdg" title="'+esc(REC_LABEL[t.rec]||'Répétée')+'">🔁</span>';if(t.priv)h+='<span class="k-bdg" title="Tâche privée : visible par toi seul">🔒</span>';const n=(t.comments||[]).length;if(n){const u=window.cmUnread?cmUnread(t):0;h+='<span class="k-bdg k-bdg-cm'+(u?'':' read')+'" onclick="event.stopPropagation();cpOpen('+t.id+')" onmousedown="event.stopPropagation()" title="Ouvrir les commentaires · '+n+' commentaire'+(n>1?'s':'')+(u?' · '+u+' non lu'+(u>1?'s':''):' · tout est lu')+'">💬 '+n+'</span>';}return h}
 let _lastId=0;function newId(){let i=Date.now();if(i<=_lastId)i=_lastId+1;_lastId=i;return i}
 function avsHtml(t){const ms=Array.isArray(t.members)?t.members:[];const ok=ms.filter(m=>m&&MEMBERS[m]);let h=ok.map(m=>'<div class="k-av" style="background:'+MEMBERS[m].grad+'">'+MEMBERS[m].init+'</div>').join('');if(ms.length&&!ok.length)h='<div class="k-av" title="Membre retiré de la famille" style="background:var(--card3);color:var(--muted);border:1px dashed var(--border2)">?</div>';return h}
 const SK='fh_tasks_v2';
@@ -2489,10 +2489,8 @@ mbLoad();mbRenderDom();
 .tm-ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.tm-ch span{font-size:10px;font-weight:700;color:var(--text2);background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:2px 7px;cursor:pointer;user-select:none}.tm-ch span:hover{background:var(--violet);color:#fff;border-color:transparent}
 .k-col.drag-over{outline:2px dashed var(--violet);outline-offset:-3px;background:rgba(108,78,232,.06)}
 .k-card.dragging{opacity:.45}
-.k-bdg-cm{background:linear-gradient(135deg,#FF4F3B,#E8357A)!important;color:#fff!important;font-size:11px!important;font-weight:800!important;padding:2px 8px!important;border-radius:12px!important;box-shadow:0 0 0 2px rgba(255,79,59,.22),0 3px 10px rgba(232,53,122,.45);animation:cmGlow 2.2s ease-in-out infinite}
-.k-bdg-cm.read{background:rgba(0,188,212,.16)!important;color:var(--sky)!important;box-shadow:none!important;animation:none!important;font-weight:700!important}
-@keyframes cmGlow{0%,100%{box-shadow:0 0 0 2px rgba(255,79,59,.22),0 3px 10px rgba(232,53,122,.4)}50%{box-shadow:0 0 0 4px rgba(255,79,59,.12),0 3px 14px rgba(232,53,122,.7)}}
-@media(prefers-reduced-motion:reduce){.k-bdg-cm{animation:none}}
+.k-bdg-cm{background:#FF6B4A!important;color:#fff!important;font-weight:700!important;cursor:pointer;box-shadow:0 1px 4px rgba(255,107,74,.4)}
+.k-bdg-cm.read{background:rgba(0,188,212,.16)!important;color:var(--sky)!important;box-shadow:none!important}
 .k-bdg{font-size:10px;font-weight:700;color:var(--text2);background:var(--card3);border-radius:8px;padding:1px 5px;white-space:nowrap}
 .cm-it{display:flex;gap:8px;margin-bottom:8px}.cm-b{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:6px 9px}
 .cm-h{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center}.cm-h b{color:var(--text2)}.cm-h a{margin-left:auto;color:var(--muted);text-decoration:none;cursor:pointer}
@@ -2611,7 +2609,21 @@ function cmAdd(){
 const x=tasks.find(y=>y.id===editId),inp=document.getElementById('cm-in');if(!x||!inp)return;const txt=inp.value.trim();if(!txt)return;
 x.comments=Array.isArray(x.comments)?x.comments:[];if(x.comments.length>=60){showToast('⚠ 60 commentaires au maximum sur une tâche.');return}
 x.comments.push({id:newId(),by:meId(),txt:txt.slice(0,300),ts:Date.now()});inp.value='';save();renderTasks();cmRender()}
-function cmDel(id){const x=tasks.find(y=>y.id===editId);if(!x)return;x.comments=(x.comments||[]).filter(c=>!(c.id===id&&c.by===meId()));save();renderTasks();cmRender()}
+function cmDel(id,tid){const x=tasks.find(y=>y.id===(tid||editId));if(!x)return;x.comments=(x.comments||[]).filter(c=>!(c.id===id&&c.by===meId()));save();renderTasks();cmRender();if(window.cpRender)cpRender()}
+/* ---------- Fenêtre des commentaires (clic sur la pastille) ---------- */
+let cpTid=null;
+function cpEnsure(){if(document.getElementById('cp-modal'))return;const d=document.createElement('div');d.className='modal-overlay';d.id='cp-modal';d.onclick=function(e){if(e.target===this)cpClose()};
+d.innerHTML='<div class="modal" style="width:440px;max-width:94vw;max-height:84vh;overflow-y:auto"><div style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:2px">💬 Commentaires</div><div id="cp-sub" style="font-size:11px;color:var(--muted);margin-bottom:12px"></div><div id="cp-list" style="max-height:44vh;overflow-y:auto"></div><div id="cp-reply" style="display:none;margin-top:8px"><textarea id="cp-in" maxlength="300" rows="2" placeholder="Ta réponse…" style="width:100%;box-sizing:border-box;resize:vertical"></textarea><div style="text-align:right;margin-top:6px"><button class="btn btn-primary" onclick="cpSend()">Envoyer</button></div></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="cp-rbtn" onclick="cpReply()">↩ Répondre</button><button class="btn" onclick="cpClose()">Fermer</button></div></div>';document.body.appendChild(d)}
+function cpOpen(id){const x=tasks.find(y=>y.id===id);if(!x)return;cpEnsure();cpTid=id;document.getElementById('cp-reply').style.display='none';document.getElementById('cp-in').value='';document.getElementById('cp-modal').classList.add('open');cpRender();cmMarkRead(x)}
+function cpClose(){const m=document.getElementById('cp-modal');if(m)m.classList.remove('open');cpTid=null}
+function cpRender(){const m=document.getElementById('cp-modal');if(!m||!m.classList.contains('open'))return;const x=tasks.find(y=>y.id===cpTid);if(!x){cpClose();return}const me=meId(),cs=x.comments||[];
+document.getElementById('cp-sub').textContent=x.title;
+document.getElementById('cp-list').innerHTML=cs.length?cs.map(c=>{const mm=MEMBERS[c.by],d=new Date(c.ts),w=isNaN(d)?'':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+return '<div class="cm-it"><div class="k-av" style="background:'+(mm?mm.grad:'var(--card3)')+'">'+(mm?mm.init:'?')+'</div><div class="cm-b"><div class="cm-h"><b>'+(mm?esc(mm.name):'Ancien membre')+'</b><span>'+w+'</span>'+(me&&c.by===me?'<a title="Supprimer ce commentaire" onclick="cmDel('+c.id+','+x.id+')">🗑 Supprimer</a>':'')+'</div><div class="cm-t">'+esc(c.txt)+'</div></div></div>'}).join(''):'<div class="cm-empty">Aucun commentaire.</div>'}
+function cpReply(){const r=document.getElementById('cp-reply');r.style.display='block';document.getElementById('cp-in').focus()}
+function cpSend(){const x=tasks.find(y=>y.id===cpTid),inp=document.getElementById('cp-in');if(!x||!inp)return;const txt=inp.value.trim();if(!txt)return;
+x.comments=Array.isArray(x.comments)?x.comments:[];if(x.comments.length>=60){showToast('⚠ 60 commentaires au maximum sur une tâche.');return}
+x.comments.push({id:newId(),by:meId(),txt:txt.slice(0,300),ts:Date.now()});inp.value='';document.getElementById('cp-reply').style.display='none';save();renderTasks();cpRender()}
 /* ---------- Notifications ---------- */
 const nfKey=s=>'fh_'+s+'_'+meId();
 function nfLoad(){try{return JSON.parse(localStorage.getItem(nfKey('nf'))||'[]')}catch(e){return[]}}
