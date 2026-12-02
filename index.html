@@ -299,6 +299,7 @@ Partage de la charge mentale 🧠
         <button class="vt-btn" id="cv-agenda" onclick="setCView('agenda')" title="Vue liste"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 10h8M8 14h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </div>
       <button class="btn btn-primary" onclick="openEvModal()" style="padding:5px 12px;font-size:12px">+ Nouveau RDV</button>
+      <button onclick="ctOpen('event')" title="Catégories des rendez-vous" style="width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px">⚙️</button>
       <button onclick="openFeriesModal()" title="Gérer les jours fériés" style="width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;transition:all .15s" onmouseenter="this.style.background='var(--card3)'" onmouseleave="this.style.background='var(--card2)'">···</button>
     </div>
   </div>
@@ -396,7 +397,7 @@ Partage de la charge mentale 🧠
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Catégorie</label>
-          <select class="form-input" id="ev-cat"><option>RDV médical</option><option>Sport / activité</option><option>École / réunion</option><option>Sortie famille</option><option>Anniversaire</option><option>Vacances</option><option>Autre</option></select>
+          <select class="form-input" id="ev-cat"></select>
         </div>
         <div class="form-group" style="justify-content:flex-end;padding-top:18px">
           <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;color:var(--text2);font-weight:600">
@@ -887,7 +888,7 @@ const CAT_DEFAULT=[{id:'maison',name:'Maison',col:'#7BC820'},{id:'ecole',name:'�
 let CATS=[];
 function hexBg(h){const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+',.13)'}
 function catLoad(){let a=null;try{a=JSON.parse(localStorage.getItem(CAT_KEY)||'null')}catch(e){}
-let l=Array.isArray(a)&&a.length?a.filter(x=>x&&x.id&&x.name).map((x,i)=>({id:String(x.id),name:String(x.name),col:/^#[0-9a-fA-F]{6}$/.test(x.col||'')?x.col:CAT_COLORS[i%CAT_COLORS.length],o:x.o==null?i:x.o})):CAT_DEFAULT.map((x,i)=>({...x,o:i}));
+let l=Array.isArray(a)&&a.filter(x=>x&&!x.ev).length?a.filter(x=>x&&x.id&&x.name&&!x.ev).map((x,i)=>({id:String(x.id),name:String(x.name),col:/^#[0-9a-fA-F]{6}$/.test(x.col||'')?x.col:CAT_COLORS[i%CAT_COLORS.length],o:x.o==null?i:x.o})):CAT_DEFAULT.map((x,i)=>({...x,o:i}));
 l.sort((x,y)=>(x.o||0)-(y.o||0));if(!l.some(x=>x.id==='autre'))l.push({id:'autre',name:'Autre',col:'#6C4EE8',o:999});
 CATS=l;CAT_STYLE={};CATS.forEach(c=>CAT_STYLE[c.name]={bg:hexBg(c.col),c:c.col});
 const au=CATS.find(c=>c.id==='autre');CAT_STYLE.Autre=CAT_STYLE.Autre||{bg:hexBg(au.col),c:au.col};
@@ -2002,6 +2003,19 @@ cRender();
 const EV_SK='fh_events_v2';
 const EV_FERIES_DEFAULT={'2026-01-01':"Jour de l'An",'2026-04-06':'Lundi de Pâques','2026-05-01':'Fête du Travail','2026-05-08':'Victoire 1945','2026-05-14':'Ascension','2026-05-25':'Lundi de Pentecôte','2026-07-14':'Fête Nationale','2026-08-15':'Assomption','2026-11-01':'Toussaint','2026-11-11':'Armistice','2026-12-25':'Noël'};
 const EV_CATS={'RDV médical':{bg:'rgba(0,201,167,.15)',c:'#00C9A7',dot:'#00C9A7'},'Sport / activité':{bg:'rgba(108,78,232,.15)',c:'#6C4EE8',dot:'#6C4EE8'},'École / réunion':{bg:'rgba(0,188,212,.15)',c:'#00BCD4',dot:'#00BCD4'},'Sortie famille':{bg:'rgba(123,200,32,.15)',c:'#7BC820',dot:'#7BC820'},'Anniversaire':{bg:'rgba(232,53,122,.15)',c:'#E8357A',dot:'#E8357A'},'Vacances':{bg:'rgba(255,165,0,.15)',c:'#FFA500',dot:'#FFA500'},'Autre':{bg:'rgba(160,160,160,.15)',c:'#aaa',dot:'#aaa'}};
+const EV_DEF=JSON.parse(JSON.stringify(EV_CATS));let EVCATS=[];
+function evHex(c){return /^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#9CA3AF'}
+function evCatLoad(){let a=null;try{a=JSON.parse(localStorage.getItem('fh_cats_v1')||'null')}catch(e){}
+let l=Array.isArray(a)?a.filter(x=>x&&x.ev&&x.id&&x.name).map((x,i)=>({id:String(x.id),name:String(x.name),col:evHex(x.col),o:x.o==null?i:x.o})):[];
+if(!l.length){let k=0;l=Object.entries(EV_DEF).map(([n,s])=>({id:n==='Autre'?'eautre':'e'+(k++),name:n,col:n==='Autre'?'#9CA3AF':s.dot,o:k}))}
+l.sort((x,y)=>(x.o||0)-(y.o||0));if(!l.some(x=>x.id==='eautre'))l.push({id:'eautre',name:'Autre',col:'#9CA3AF',o:999});
+EVCATS=l;Object.keys(EV_CATS).forEach(k=>delete EV_CATS[k]);
+l.forEach(c=>{const h=c.col,r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);EV_CATS[c.name]={bg:'rgba('+r+','+g+','+b+',.15)',c:h,dot:h}});
+const fb=l.find(x=>x.id==='eautre');EV_CATS.Autre=EV_CATS.Autre||EV_CATS[fb.name];
+try{if(upCatFilter!=='all'&&!l.some(x=>x.name===upCatFilter))upCatFilter='all'}catch(e){}
+const s=document.getElementById('ev-cat');if(s){const v=s.value;s.innerHTML=l.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');if(v&&l.some(c=>c.name===v))s.value=v}}
+function evCatFallback(){const a=EVCATS.find(c=>c.id==='eautre');return a?a.name:'Autre'}
+evCatLoad();
 let cFeries=JSON.parse(localStorage.getItem('fh_feries')||JSON.stringify(EV_FERIES_DEFAULT));
 let cView='month',cPivot=new Date(),cEvents=[],cEditId=null;
 let upCatFilter='all',upMbrFilter=null;
@@ -2274,7 +2288,7 @@ function evCount(el){const n=el.value.length,c=document.getElementById('ev-cnt')
 function openEvModal(pre){
   cEditId=null;document.getElementById('ev-modal-title').textContent='Nouvel événement';document.getElementById('ev-btn-del').style.display='none';
   ['ev-title','ev-loc','ev-notes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-  document.getElementById('ev-cat').value='Autre';document.getElementById('ev-allday').checked=false;
+  document.getElementById('ev-cat').value=evCatFallback();document.getElementById('ev-allday').checked=false;
   const today=pre||cDs(new Date());
   document.getElementById('ev-ds').value=today;document.getElementById('ev-de').value=today;
   const now=new Date(),rh=now.getHours(),rm=Math.floor(now.getMinutes()/5)*5,h2=rh+1>=24?23:rh+1;
@@ -2287,7 +2301,7 @@ function openEvEdit(id){
   cLoad();const e=cEvents.find(x=>x.id===id);if(!e)return;cEditId=id;
   document.getElementById('ev-modal-title').textContent="Modifier l'événement";document.getElementById('ev-btn-del').style.display='flex';
   document.getElementById('ev-title').value=e.title;evCount(document.getElementById('ev-title'));
-  document.getElementById('ev-cat').value=e.cat||'Autre';document.getElementById('ev-allday').checked=!!e.allDay;
+  {const s=document.getElementById('ev-cat');s.value=e.cat||evCatFallback();if(s.value!==(e.cat||evCatFallback()))s.value=evCatFallback()}document.getElementById('ev-allday').checked=!!e.allDay;
   document.getElementById('ev-ds').value=e.dateStart||'';document.getElementById('ev-de').value=e.dateEnd||'';
   buildTimeSelect('ev-ts', e.timeStart||'08:00');
   buildTimeSelect('ev-te', e.timeEnd||'09:00');
@@ -2531,8 +2545,8 @@ mbLoad();mbRenderDom();
 </div></div>
 <div class="modal-overlay" id="ct-modal" onclick="if(event.target===this)ctClose()" style="z-index:10000">
 <div class="modal" style="width:480px;max-width:95vw;max-height:90vh;overflow-y:auto">
-<div class="modal-title" style="display:flex;align-items:center;justify-content:space-between"><span>⚙️ Catégories des tâches</span><button class="btn" style="padding:5px 10px" onclick="ctClose()">✕</button></div>
-<div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px">Ajoute, renomme, recolore ou supprime les catégories. Elles sont partagées avec toute la famille. Une catégorie supprimée renvoie ses tâches dans la catégorie de repli (<b id="ct-fb" style="color:var(--text2)">Autre</b>).</div>
+<div class="modal-title" style="display:flex;align-items:center;justify-content:space-between"><span id="ct-title">⚙️ Catégories des tâches</span><button class="btn" style="padding:5px 10px" onclick="ctClose()">✕</button></div>
+<div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px">Ajoute, renomme, recolore ou supprime les catégories. Elles sont partagées avec toute la famille. Une catégorie supprimée renvoie ses <span id="ct-what">tâches</span> dans la catégorie de repli (<b id="ct-fb" style="color:var(--text2)">Autre</b>).</div>
 <div id="ct-list"></div>
 <button class="btn" onclick="ctAdd()" style="width:100%;justify-content:center;margin-top:4px">+ Ajouter une catégorie</button>
 <div id="ct-msg" style="font-size:12px;min-height:16px;margin-top:8px;color:var(--coral);line-height:1.5"></div>
@@ -2541,26 +2555,32 @@ mbLoad();mbRenderDom();
 <script id="extras-js">
 /* ---------- Gestion des catégories ---------- */
 let CT=[];
-function ctOpen(){CT=CATS.map(c=>({id:c.id,name:c.name,col:c.col,orig:c.name}));document.getElementById('ct-msg').textContent='';ctRender();document.getElementById('ct-modal').classList.add('open')}
+let CTM='task';const ctFB=()=>CTM==='event'?'eautre':'autre';
+function ctOpen(m){CTM=m==='event'?'event':'task';const L=CTM==='event'?EVCATS:CATS;CT=L.map(c=>({id:c.id,name:c.name,col:c.col,orig:c.name}));
+document.getElementById('ct-title').textContent=CTM==='event'?'⚙️ Catégories des rendez-vous':'⚙️ Catégories des tâches';document.getElementById('ct-what').textContent=CTM==='event'?'rendez-vous':'tâches';
+document.getElementById('ct-msg').textContent='';ctRender();document.getElementById('ct-modal').classList.add('open')}
 function ctClose(){document.getElementById('ct-modal').classList.remove('open')}
-function ctUse(n){return tasks.filter(x=>x.cat===n).length+getArchives().filter(x=>x.cat===n).length}
-function ctRender(){const fb=CT.find(c=>c.id==='autre');document.getElementById('ct-fb').textContent=fb&&fb.name.trim()?fb.name:'Autre';
-document.getElementById('ct-list').innerHTML=CT.map((c,i)=>'<div class="rt-row" style="flex-wrap:wrap"><span style="width:14px;height:14px;border-radius:50%;background:'+c.col+';flex-shrink:0"></span><input class="form-input" style="flex:1;min-width:120px" maxlength="20" placeholder="Nom de la catégorie" value="'+esc(c.name)+'" oninput="CT['+i+'].name=this.value;if(CT['+i+'].id===\'autre\')document.getElementById(\'ct-fb\').textContent=this.value.trim()||\'Autre\'">'
-+(c.id==='autre'?'<span class="rt-none" title="Catégorie de repli : ne peut pas être supprimée">repli</span>':'<button class="btn" style="padding:5px 9px;color:var(--coral)" title="Supprimer" onclick="ctDel('+i+')">🗑</button>')
+function ctUse(n){return CTM==='event'?cEvents.filter(x=>x.cat===n).length:tasks.filter(x=>x.cat===n).length+getArchives().filter(x=>x.cat===n).length}
+function ctRender(){const fb=CT.find(c=>c.id===ctFB());document.getElementById('ct-fb').textContent=fb&&fb.name.trim()?fb.name:'Autre';
+document.getElementById('ct-list').innerHTML=CT.map((c,i)=>'<div class="rt-row" style="flex-wrap:wrap"><span style="width:14px;height:14px;border-radius:50%;background:'+c.col+';flex-shrink:0"></span><input class="form-input" style="flex:1;min-width:120px" maxlength="20" placeholder="Nom de la catégorie" value="'+esc(c.name)+'" oninput="CT['+i+'].name=this.value;if(CT['+i+'].id===ctFB())document.getElementById(\'ct-fb\').textContent=this.value.trim()||\'Autre\'">'
++(c.id===ctFB()?'<span class="rt-none" title="Catégorie de repli : ne peut pas être supprimée">repli</span>':'<button class="btn" style="padding:5px 9px;color:var(--coral)" title="Supprimer" onclick="ctDel('+i+')">🗑</button>')
 +'<div style="display:flex;gap:5px;flex-wrap:wrap;width:100%;padding-left:24px">'+CAT_COLORS.map(h=>'<span onclick="CT['+i+'].col=\''+h+'\';ctRender()" style="width:18px;height:18px;border-radius:50%;background:'+h+';cursor:pointer;border:2px solid '+(c.col===h?'var(--text)':'transparent')+'"></span>').join('')+'</div></div>').join('')}
 function ctAdd(){if(CT.length>=20){document.getElementById('ct-msg').textContent='20 catégories au maximum.';return}
-CT.splice(CT.length-1<0?0:CT.findIndex(c=>c.id==='autre'),0,{id:'c'+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(36)).join(''),name:'',col:CAT_COLORS[CT.length%CAT_COLORS.length],orig:null});
+CT.splice(CT.length-1<0?0:CT.findIndex(c=>c.id===ctFB()),0,{id:(CTM==='event'?'e':'c')+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(36)).join(''),name:'',col:CAT_COLORS[CT.length%CAT_COLORS.length],orig:null});
 document.getElementById('ct-msg').textContent='';ctRender();const ins=document.querySelectorAll('#ct-list input');const k=ins[Math.max(0,ins.length-2)];if(k){k.scrollIntoView({block:'nearest'});k.focus()}}
-function ctDel(i){const c=CT[i];if(!c||c.id==='autre')return;const n=c.orig?ctUse(c.orig):0;
-if(n&&!confirm('Supprimer « '+(c.name||c.orig)+' » ? '+n+' tâche'+(n>1?'s':'')+' (y compris archivées) passer'+(n>1?'ont':'a')+' dans « '+catFallback()+' ».'))return;CT.splice(i,1);ctRender()}
+function ctDel(i){const c=CT[i];if(!c||c.id===ctFB())return;const n=c.orig?ctUse(c.orig):0;
+if(n&&!confirm('Supprimer « '+(c.name||c.orig)+' » ? '+n+(CTM==='event'?' rendez-vous passer'+(n>1?'ont':'a')+' dans « '+evCatFallback()+' ».':' tâche'+(n>1?'s':'')+' (y compris archivées) passer'+(n>1?'ont':'a')+' dans « '+catFallback()+' ».')))return;CT.splice(i,1);ctRender()}
 function ctSave(){const box=document.getElementById('ct-msg');const names=CT.map(c=>c.name.trim());
 if(names.some(n=>!n)){box.textContent='Chaque catégorie doit avoir un nom.';return}
 const low=names.map(n=>n.toLowerCase());if(new Set(low).size!==low.length){box.textContent='Deux catégories portent le même nom.';return}
-const newList=CT.map((c,i)=>({id:c.id,name:names[i],col:c.col,o:i}));
-const ren={},gone=new Set(CATS.map(c=>c.name));
+const isEv=CTM==='event',newList=CT.map((c,i)=>isEv?{id:c.id,name:names[i],col:c.col,o:i,ev:1}:{id:c.id,name:names[i],col:c.col,o:i});
+const ren={},gone=new Set((isEv?EVCATS:CATS).map(c=>c.name));
 CT.forEach((c,i)=>{if(c.orig){gone.delete(c.orig);if(c.orig!==names[i])ren[c.orig]=names[i]}});
-const fb=newList.find(c=>c.id==='autre').name,fix=x=>{if(ren[x.cat]!=null){x.cat=ren[x.cat];return true}if(gone.has(x.cat)){x.cat=fb;return true}return false};
-localStorage.setItem(CAT_KEY,JSON.stringify(newList));catLoad();
+const fb=newList.find(c=>c.id===ctFB()).name,fix=x=>{if(ren[x.cat]!=null){x.cat=ren[x.cat];return true}if(gone.has(x.cat)){x.cat=fb;return true}return false};
+let old=[];try{old=JSON.parse(localStorage.getItem(CAT_KEY)||'[]')||[]}catch(e){}
+const keep=old.filter(x=>x&&(isEv?!x.ev:!!x.ev));
+localStorage.setItem(CAT_KEY,JSON.stringify(newList.concat(keep)));catLoad();evCatLoad();
+if(isEv){let ch=0;cEvents.forEach(x=>{if(fix(x))ch++});if(ch)cSave();cRender();ctClose();showToast('✓ Catégories enregistrées'+(ch?' ('+ch+' rendez-vous mis à jour)':'')+'.');return}
 let ch=0;tasks.forEach(x=>{if(fix(x))ch++});if(ch)save();
 const ar=getArchives();let ca=0;ar.forEach(x=>{if(fix(x))ca++});if(ca)saveArchives(ar);
 renderTasks();ctClose();showToast('✓ Catégories enregistrées'+(ch+ca?' ('+(ch+ca)+' tâche'+(ch+ca>1?'s':'')+' mise'+(ch+ca>1?'s':'')+' à jour)':'')+'.')}
@@ -2711,7 +2731,7 @@ const app=initializeApp({apiKey:"AIzaSyAVJsL_hlbnXQAuPQV7xt5aZd4_Vvs8s-E",authDo
 const auth=getAuth(app);let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
 const COLS={fh_tasks_v2:'tasks',fh_archives_v1:'archives',fh_events_v2:'events',fh_feries:'feries',fh_members_v1:'members',fh_ptasks_v1:'priv/@/tasks',fh_parch_v1:'priv/@/archives',fh_cats_v1:'cats'};
 const cp=k=>COLS[k].replace('@',auth.currentUser?auth.currentUser.uid:'_').split('/');
-const REFRESH={fh_tasks_v2:()=>{load();renderTasks();updateStats();updateAlerts()},fh_archives_v1:()=>{},fh_ptasks_v1:()=>{load();renderTasks();updateStats();updateAlerts()},fh_parch_v1:()=>{},fh_cats_v1:()=>{catLoad();renderTasks()},fh_events_v2:()=>{cLoad();cRender()},fh_feries:()=>{cFeries=JSON.parse(localStorage.getItem('fh_feries')||'{}');cRender()},fh_members_v1:()=>{mbLoad();mbRenderDom();renderTasks();updateStats();cRender()}};
+const REFRESH={fh_tasks_v2:()=>{load();renderTasks();updateStats();updateAlerts()},fh_archives_v1:()=>{},fh_ptasks_v1:()=>{load();renderTasks();updateStats();updateAlerts()},fh_parch_v1:()=>{},fh_cats_v1:()=>{catLoad();evCatLoad();renderTasks();cRender()},fh_events_v2:()=>{cLoad();cRender()},fh_feries:()=>{cFeries=JSON.parse(localStorage.getItem('fh_feries')||'{}');cRender()},fh_members_v1:()=>{mbLoad();mbRenderDom();renderTasks();updateStats();cRender()}};
 let fid=null,famName='',isOwner=false,canManage=false,ownerUid='',admins={},applying=false,unsubs=[];const last={};
 const _set=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===localStorage&&COLS[k])push(k,v)};
