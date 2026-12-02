@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded',function(){setTheme(t);});
 })();</script>
 </head>
 <body class="dark">
+<div id="nav-bd" onclick="navClose()"></div>
 <aside class="sidebar">
 <div class="logo">
 <div class="logo-mark">
@@ -80,7 +81,8 @@ Paramètres
 </aside>
 <main class="main">
 <div class="topbar">
-<div>
+<button class="btn" id="nav-btn" onclick="navToggle()" aria-label="Menu" style="display:none;padding:7px 11px;font-size:18px;line-height:1;margin-right:10px;flex-shrink:0">☰</button>
+<div style="flex:1;min-width:0">
 <div class="page-title" id="page-title">Bonjour 👋</div>
 <div class="page-sub" id="today-date">Chargement...</div>
 </div>
@@ -2498,6 +2500,37 @@ mbLoad();mbRenderDom();
 .k-card.dragging{opacity:.45}
 .k-bdg-cm{background:#FF6B4A!important;color:#fff!important;font-weight:700!important;cursor:pointer;box-shadow:0 1px 4px rgba(255,107,74,.4)}
 .k-bdg-cm.read{background:rgba(0,188,212,.16)!important;color:var(--sky)!important;box-shadow:none!important}
+
+/* ---------- Affichage téléphone / tablette ---------- */
+#nav-bd{display:none}
+@media(max-width:900px){
+html,body{overflow-x:hidden}
+#nav-btn{display:inline-flex!important}
+.sidebar{transform:translateX(-102%);transition:transform .25s ease,background .3s;box-shadow:none;overflow-y:auto}
+body.nav-open .sidebar{transform:translateX(0);box-shadow:8px 0 40px rgba(0,0,0,.5)}
+body.nav-open #nav-bd{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99}
+.main{margin-left:0!important;max-width:100vw!important;padding:14px 12px!important}
+.topbar{align-items:center!important;gap:6px;margin-bottom:14px!important}
+.page-title{font-size:18px!important}
+.top-btns{flex-shrink:0;gap:6px!important}
+.top-btns .btn-primary{padding:7px 10px!important;font-size:12px!important}
+.grid-4{grid-template-columns:1fr 1fr!important;gap:10px!important}
+.grid-2,.grid-3{grid-template-columns:1fr!important}
+[style*="grid-template-columns:1fr 280px"],[style*="grid-template-columns:1fr 1fr;gap:10px"]{grid-template-columns:1fr!important;max-width:100%!important}
+.section-hd,.kanban-hd{flex-wrap:wrap;gap:8px}
+.stat-card{padding:12px!important}
+.stat-num{font-size:26px!important}
+.kanban-board{display:flex!important;overflow-x:auto;scroll-snap-type:x proximity;gap:10px!important;padding-bottom:8px}
+.kanban-board>.k-col{flex:0 0 82vw;max-width:340px;scroll-snap-align:start}
+#list-view{overflow-x:auto}
+#list-view .list-table{min-width:700px}
+.modal{width:auto!important;max-width:94vw!important;max-height:92vh;overflow-y:auto;padding:18px!important}
+.modal-overlay{padding:8px}
+#cal-body{overflow-x:auto}
+.alert-bar{flex-wrap:wrap;padding:9px 12px!important}
+#sh-add input#sh-in{flex:1 1 100%}
+}
+@media(max-width:480px){.grid-4{grid-template-columns:1fr!important}.stat-card{padding:11px!important}}
 .k-bdg{font-size:10px;font-weight:700;color:var(--text2);background:var(--card3);border-radius:8px;padding:1px 5px;white-space:nowrap}
 .cm-it{display:flex;gap:8px;margin-bottom:8px}.cm-b{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:6px 9px}
 .cm-h{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center}.cm-h b{color:var(--text2)}.cm-h a{margin-left:auto;color:var(--muted);text-decoration:none;cursor:pointer}
@@ -2638,6 +2671,11 @@ document.getElementById('st-toast').value=String(FHS('toast'));document.getEleme
 function stClose(){const m=document.getElementById('st-modal');if(m)m.classList.remove('open')}
 function stTest(){showToast('🔔 Voici une bulle d’avertissement')}
 
+function navToggle(){document.body.classList.toggle('nav-open')}
+function navClose(){document.body.classList.remove('nav-open')}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.sidebar .nav-item'))navClose()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')navClose()});
+window.addEventListener('resize',function(){if(window.innerWidth>900)navClose()});
 /* ---------- Listes de courses ---------- */
 const SH_K={L:'fh_shl_v1',PL:'fh_pshl_v1',I:'fh_shi_v1',PI:'fh_pshi_v1'};
 const RAYONS=[{id:'fl',n:'Fruits & légumes',ic:'🥬'},{id:'bo',n:'Boulangerie',ic:'🥖'},{id:'fr',n:'Frais & crèmerie',ic:'🧀'},{id:'vi',n:'Viandes & poissons',ic:'🥩'},{id:'ep',n:'Épicerie',ic:'🥫'},{id:'bs',n:'Boissons',ic:'🥤'},{id:'su',n:'Surgelés',ic:'🧊'},{id:'hy',n:'Hygiène & maison',ic:'🧴'},{id:'au',n:'Autre',ic:'📦'}];
