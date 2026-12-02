@@ -944,7 +944,7 @@ bar.innerHTML=`
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" fill="${a.color}" opacity=".2" stroke="${a.color}" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="${a.color}" stroke-width="2" stroke-linecap="round"/></svg>
 <div class="alert-pill" style="background:${a.color}">${a.pill}</div>
 <div class="alert-text">${a.text}</div>
-${alerts.length>1 ? `<span style="font-size:11px;color:var(--muted);margin-right:4px;">${i+1}/${alerts.length}</span>`:''}
+${alerts.length>1 ? `<span style="font-size:11px;color:var(--muted);margin-right:4px;">${(i%alerts.length)+1}/${alerts.length}</span>`:''}
 <span class="alert-link" onclick="scrollToSection('${a.link}')">Voir →</span>`;
 }
 showAlert(0);
