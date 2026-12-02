@@ -167,6 +167,7 @@ Partage de la charge mentale 🧠
 </button>
 </div>
 <button class="btn" id="nf-btn" onclick="nfOpen()" title="Notifications" style="position:relative">🔔<span id="nf-badge" class="nf-b" style="display:none;position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;border-radius:9px;background:var(--coral);color:#fff;font-size:10px;font-weight:800;align-items:center;justify-content:center;padding:0 4px"></span></button>
+<button class="btn" id="st-btn" onclick="stOpen()" title="Paramètres de l'application">⚙️</button>
 <button class="btn btn-archives" onclick="openArchivesModal()">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Archives
 </button>
@@ -1259,14 +1260,14 @@ label.textContent='Réduire';
 let _listTooltipTimer=null;
 function startListTooltip(e,id){
 const _e=e;
-_listTooltipTimer=setTimeout(()=>showRowTooltip(_e,id),1000);
+{const d=window.FHS?FHS('tip'):1;if(d<0)return;_listTooltipTimer=setTimeout(()=>showRowTooltip(_e,id),d*1000)}
 }
 function cancelListTooltip(){
 clearTimeout(_listTooltipTimer);
 hideRowTooltip();
 }
 document.addEventListener('mouseover',function(e){const r=e.target.closest&&e.target.closest('.list-row');if(!r)return;const onB=!!e.target.closest('button,.k-bdg'),fromB=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('button,.k-bdg')&&r.contains(e.relatedTarget);
-if(onB){clearTimeout(_listTooltipTimer);hideRowTooltip()}else if(fromB){const m=(r.getAttribute('onmouseenter')||'').match(/,(\d+)\)/);if(m){clearTimeout(_listTooltipTimer);_listTooltipTimer=setTimeout(()=>showRowTooltip(e,+m[1]),1000)}}});
+if(onB){clearTimeout(_listTooltipTimer);hideRowTooltip()}else if(fromB){const m=(r.getAttribute('onmouseenter')||'').match(/,(\d+)\)/);if(m){clearTimeout(_listTooltipTimer);{const d=window.FHS?FHS('tip'):1;if(d>=0)_listTooltipTimer=setTimeout(()=>showRowTooltip(e,+m[1]),d*1000)}}}});
 function showRowTooltip(e,id){
 const tt=document.getElementById('row-tooltip');
 if(!tt)return;
@@ -1449,10 +1450,14 @@ toast.id='fh-toast';
 toast.style.cssText='position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#FF4F3B,#E8357A);color:#fff;padding:11px 22px;border-radius:14px;font-size:13px;font-weight:700;box-shadow:0 6px 24px rgba(255,79,59,.35);z-index:99999;transition:opacity .4s;pointer-events:none;letter-spacing:.2px;';
 document.body.appendChild(toast);
 }
-toast.textContent=msg;
+const sec=(window.FHS?FHS('toast'):5);
+const vis=toast.style.opacity==='1'&&toast._m&&toast._m.length<3&&!toast._m.includes(msg);
+toast._m=vis?toast._m.concat(msg):[msg];
+toast.textContent=toast._m.join('\n');toast.style.whiteSpace='pre-line';
 toast.style.opacity='1';
 clearTimeout(toast._t);
-toast._t=setTimeout(()=>{toast.style.opacity='0';},5000);
+if(sec>0){toast.style.pointerEvents='none';toast.style.cursor='';toast.onclick=null;toast._t=setTimeout(()=>{toast.style.opacity='0';toast._m=[]},sec*1000)}
+else{toast.style.pointerEvents='auto';toast.style.cursor='pointer';toast.textContent+='  ✕';toast.onclick=()=>{toast.style.opacity='0';toast.style.pointerEvents='none';toast._m=[]}}
 }
 function overlayMouseDown(e){
 _overlayMouseDownOnSelf=(e.target===e.currentTarget);
@@ -2612,6 +2617,20 @@ const x=tasks.find(y=>y.id===editId),inp=document.getElementById('cm-in');if(!x|
 x.comments=Array.isArray(x.comments)?x.comments:[];if(x.comments.length>=60){showToast('⚠ 60 commentaires au maximum sur une tâche.');return}
 x.comments.push({id:newId(),by:meId(),txt:txt.slice(0,300),ts:Date.now()});inp.value='';save();renderTasks();cmRender()}
 function cmDel(id,tid){const x=tasks.find(y=>y.id===(tid||editId));if(!x)return;x.comments=(x.comments||[]).filter(c=>!(c.id===id&&c.by===meId()));save();renderTasks();cmRender();if(window.cpRender)cpRender()}
+/* ---------- Paramètres globaux (par appareil) ---------- */
+const FHS_DEF={toast:5,tip:1,autocm:true};
+function FHS(k){let o={};try{o=JSON.parse(localStorage.getItem('fh_settings')||'{}')||{}}catch(e){}return o[k]===undefined?FHS_DEF[k]:o[k]}
+function stSet(k,v){let o={};try{o=JSON.parse(localStorage.getItem('fh_settings')||'{}')||{}}catch(e){}o[k]=v;try{localStorage.setItem('fh_settings',JSON.stringify(o))}catch(e){}}
+function stOpen(){let m=document.getElementById('st-modal');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='st-modal';m.onclick=function(e){if(e.target===this)stClose()};
+const sel=(id,k,opts)=>'<select id="'+id+'" onchange="stSet(\''+k+'\',+this.value)" style="width:100%">'+opts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select>';
+m.innerHTML='<div class="modal" style="width:440px;max-width:94vw"><div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:4px">⚙️ Paramètres</div><div style="font-size:11px;color:var(--muted);margin-bottom:14px">Réglages propres à cet appareil.</div>'+
+'<div class="form-group"><label>🔔 Durée d’affichage des bulles d’avertissement (ouverture, rappels, notifications)</label>'+sel('st-toast','toast',[[2,'2 secondes'],[3,'3 secondes'],[5,'5 secondes (par défaut)'],[8,'8 secondes'],[12,'12 secondes'],[20,'20 secondes'],[0,'Jusqu’à ce que je clique dessus']])+'</div>'+
+'<div class="form-group"><label>💭 Délai avant l’info-bulle d’une tâche (vue liste)</label>'+sel('st-tip','tip',[[0.3,'0,3 seconde'],[0.5,'0,5 seconde'],[1,'1 seconde (par défaut)'],[2,'2 secondes'],[3,'3 secondes'],[-1,'Jamais']])+'</div>'+
+'<div class="form-group"><label>💬 À l’ouverture, afficher automatiquement les nouvelles réponses aux commentaires</label>'+sel('st-autocm','autocm',[[1,'Oui (par défaut)'],[0,'Non, seulement dans la cloche']])+'</div>'+
+'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="stTest()">Tester la bulle</button><button class="btn btn-primary" onclick="stClose()">Fermer</button></div></div>';document.body.appendChild(m)}
+document.getElementById('st-toast').value=String(FHS('toast'));document.getElementById('st-tip').value=String(FHS('tip'));document.getElementById('st-autocm').value=FHS('autocm')?'1':'0';m.classList.add('open')}
+function stClose(){const m=document.getElementById('st-modal');if(m)m.classList.remove('open')}
+function stTest(){showToast('🔔 Voici une bulle d’avertissement')}
 /* ---------- Fenêtre des commentaires (clic sur la pastille) ---------- */
 let cpTid=null;
 function cpEnsure(){if(document.getElementById('cp-modal'))return;const d=document.createElement('div');d.className='modal-overlay';d.id='cp-modal';d.onclick=function(e){if(e.target===this)cpClose()};
@@ -2642,7 +2661,7 @@ if(!out.length)return;
 const ks=Object.keys(k.n);if(ks.length>400)ks.slice(0,ks.length-300).forEach(z=>delete k.n[z]);
 localStorage.setItem(kk,JSON.stringify(k));
 nfAdd(out);
-if(first&&!window.__noPop){const c=out.find(o=>o.cm);if(c&&!document.querySelector('.modal-overlay.open'))setTimeout(()=>{if(!document.querySelector('.modal-overlay.open'))cpOpen(c.tid)},400)}}
+if(first&&!window.__noPop&&FHS('autocm')){const c=out.find(o=>o.cm);if(c&&!document.querySelector('.modal-overlay.open'))setTimeout(()=>{if(!document.querySelector('.modal-overlay.open'))cpOpen(c.tid)},400)}}
 function nfAdd(out){const L=nfLoad();out.forEach(o=>L.unshift({id:newId(),ts:Date.now(),tid:o.tid,eid:o.eid,cm:o.cm,txt:o.txt,read:false}));nfStore(L);nfBadge();
 showToast('🔔 '+out[0].txt+(out.length>1?' (+'+(out.length-1)+')':''));
 try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification('FamilyHub',{body:out[0].txt})}catch(e){}}
