@@ -340,9 +340,11 @@ Partage de la charge mentale 🧠
 <div class="modal-overlay" id="feries-modal" onclick="if(event.target===this)closeFeriesModal()">
   <div class="modal" style="width:420px;max-height:80vh;overflow-y:auto">
     <div class="modal-title" style="display:flex;align-items:center;justify-content:space-between">
-      <span>🗓 Jours fériés</span>
+      <span>⚙️ Calendrier · jours fériés</span>
       <button class="btn" style="padding:5px 10px" onclick="closeFeriesModal()">✕</button>
     </div>
+    <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px">📅 Vue semaine</div>
+    <select class="form-input wk-sel" onchange="wkSet(this.value)" style="margin-bottom:14px"><option value="1">Avec week-end (7 jours)</option><option value="0">Sans week-end (lundi à vendredi)</option></select>
     <button class="btn btn-primary" id="ferie-auto" onclick="addFeriesYear()" style="width:100%;margin-bottom:6px"></button>
     <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:6px">Les jours fériés français de l’année en cours et de la suivante sont ajoutés automatiquement. Ce bouton sert à les remettre si tu en as supprimé.</div>
     <div id="feries-msg" style="font-size:12px;min-height:16px;margin-bottom:10px;color:var(--lime);line-height:1.5"></div>
@@ -2080,9 +2082,9 @@ document.addEventListener('scroll',()=>cTipHide(),true);
 function cRenderWeek(body){
   const td=cDs(new Date()),d0=new Date(cPivot);
   d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
-  const wd=Array.from({length:7},(_,i)=>{const x=new Date(d0);x.setDate(d0.getDate()+i);return x});
-  document.getElementById('cal-period').textContent='Sem. du '+wd[0].toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' au '+wd[6].toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
-  let h='<div style="overflow-x:auto"><div style="display:grid;grid-template-columns:36px repeat(7,1fr);gap:2px;min-width:420px">';
+  const nd=(window.FHS&&!FHS('wk'))?5:7;const wd=Array.from({length:nd},(_,i)=>{const x=new Date(d0);x.setDate(d0.getDate()+i);return x});
+  document.getElementById('cal-period').textContent='Sem. du '+wd[0].toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' au '+wd[nd-1].toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+  let h='<div style="overflow-x:auto"><div style="display:grid;grid-template-columns:36px repeat('+nd+',1fr);gap:2px;min-width:420px">';
   h+='<div></div>';
   wd.forEach(w=>{const ds=cDs(w),isT=ds===td,l=w.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'});h+=`<div style="text-align:center;font-size:10px;font-weight:700;color:${isT?'#fff':'var(--text2)'};padding:4px 2px;border-radius:5px;background:${isT?'linear-gradient(135deg,var(--coral),var(--violet))':'transparent'};cursor:pointer" onclick="cCellClick('${ds}')">${l}</div>`;});
   for(let hr=7;hr<=21;hr++){
@@ -2170,6 +2172,7 @@ function addFeriesYear(){const y=new Date().getFullYear(),all=cFeriesFor(y);let 
 if(n)cSaveFeries();cRender();openFeriesModal();
 document.getElementById('feries-msg').textContent=n?'✓ '+n+' jour'+(n>1?'s':'')+' férié'+(n>1?'s':'')+' '+y+' ajouté'+(n>1?'s':'')+'.':'✓ Les jours fériés '+y+' sont déjà tous présents.'}
 function openFeriesModal(){
+  document.querySelectorAll('.wk-sel').forEach(s=>s.value=(window.FHS&&!FHS('wk'))?'0':'1');
   document.getElementById('ferie-auto').textContent='🇫🇷 Ajouter les jours fériés de l’année en cours ('+new Date().getFullYear()+')';
   document.getElementById('feries-msg').textContent='';
   const list=Object.entries(cFeries).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort((a,b)=>a[0].localeCompare(b[0])).map(([ds,name])=>{const d=new Date(ds+'T12:00:00'),lbl=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});return`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="flex:1;font-size:12px;color:var(--text)"><b>${lbl}</b> — ${name}</span><button onclick="deleteFerie('${ds}')" style="font-size:11px;color:var(--coral);background:none;border:none;cursor:pointer;font-weight:700">✕</button></div>`;}).join('');
@@ -2667,8 +2670,9 @@ x.comments=Array.isArray(x.comments)?x.comments:[];if(x.comments.length>=60){sho
 x.comments.push({id:newId(),by:meId(),txt:txt.slice(0,300),ts:Date.now()});inp.value='';save();renderTasks();cmRender()}
 function cmDel(id,tid){const x=tasks.find(y=>y.id===(tid||editId));if(!x)return;x.comments=(x.comments||[]).filter(c=>!(c.id===id&&c.by===meId()));save();renderTasks();cmRender();if(window.cpRender)cpRender()}
 /* ---------- Paramètres globaux (par appareil) ---------- */
-const FHS_DEF={toast:5,tip:1,autocm:true};
+const FHS_DEF={toast:5,tip:1,autocm:true,wk:1};
 function FHS(k){let o={};try{o=JSON.parse(localStorage.getItem('fh_settings')||'{}')||{}}catch(e){}return o[k]===undefined?FHS_DEF[k]:o[k]}
+function wkSet(v){stSet('wk',+v);document.querySelectorAll('.wk-sel').forEach(s=>s.value=String(+v));try{cRender()}catch(e){}}
 function stSet(k,v){let o={};try{o=JSON.parse(localStorage.getItem('fh_settings')||'{}')||{}}catch(e){}o[k]=v;try{localStorage.setItem('fh_settings',JSON.stringify(o))}catch(e){}}
 function stOpen(){let m=document.getElementById('st-modal');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='st-modal';m.onclick=function(e){if(e.target===this)stClose()};
 const sel=(id,k,opts)=>'<select id="'+id+'" onchange="stSet(\''+k+'\',+this.value)" style="width:100%">'+opts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select>';
@@ -2676,8 +2680,9 @@ m.innerHTML='<div class="modal" style="width:440px;max-width:94vw"><div style="f
 '<div class="form-group"><label>🔔 Durée d’affichage des bulles d’avertissement (ouverture, rappels, notifications)</label>'+sel('st-toast','toast',[[2,'2 secondes'],[3,'3 secondes'],[5,'5 secondes (par défaut)'],[8,'8 secondes'],[12,'12 secondes'],[20,'20 secondes'],[0,'Jusqu’à ce que je clique dessus']])+'</div>'+
 '<div class="form-group"><label>💭 Délai avant l’info-bulle d’une tâche (vue liste)</label>'+sel('st-tip','tip',[[0.3,'0,3 seconde'],[0.5,'0,5 seconde'],[1,'1 seconde (par défaut)'],[2,'2 secondes'],[3,'3 secondes'],[-1,'Jamais']])+'</div>'+
 '<div class="form-group"><label>💬 À l’ouverture, afficher automatiquement les nouvelles réponses aux commentaires</label>'+sel('st-autocm','autocm',[[1,'Oui (par défaut)'],[0,'Non, seulement dans la cloche']])+'</div>'+
+'<div class="form-group"><label>📅 Calendrier : affichage de la vue semaine</label>'+'<select class="wk-sel" onchange="wkSet(this.value)" style="width:100%"><option value="1">Avec week-end (7 jours)</option><option value="0">Sans week-end (lundi à vendredi)</option></select></div>'+
 '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="stTest()">Tester la bulle</button><button class="btn btn-primary" onclick="stClose()">Fermer</button></div></div>';document.body.appendChild(m)}
-document.getElementById('st-toast').value=String(FHS('toast'));document.getElementById('st-tip').value=String(FHS('tip'));document.getElementById('st-autocm').value=FHS('autocm')?'1':'0';m.classList.add('open')}
+document.getElementById('st-toast').value=String(FHS('toast'));document.getElementById('st-tip').value=String(FHS('tip'));document.getElementById('st-autocm').value=FHS('autocm')?'1':'0';document.querySelectorAll('.wk-sel').forEach(s=>s.value=FHS('wk')?'1':'0');m.classList.add('open')}
 function stClose(){const m=document.getElementById('st-modal');if(m)m.classList.remove('open')}
 function stTest(){showToast('🔔 Voici une bulle d’avertissement')}
 
